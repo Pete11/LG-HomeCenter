@@ -1,4 +1,4 @@
-# LG Home Center v1.1.4
+# LG Home Center v1.1.5
 
 Dock label readability update.
 
@@ -10,4 +10,4 @@ Dock label readability update.
 
 Publish with `PUBLISH_TO_GITHUB.ps1`, then run the GitHub Actions workflow “Build and publish Homebrew IPK”.
 
-Keep the currently installed version until IPK 1.1.4 is built and verified on the TV.
+Keep the currently installed version until IPK 1.1.5 is built and verified on the TV.

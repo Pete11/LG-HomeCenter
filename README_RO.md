@@ -1,4 +1,4 @@
-# LG Home Center v1.1.4
+# LG Home Center v1.1.5
 
 Actualizare de lizibilitate pentru etichetele dock-ului.
 
@@ -10,4 +10,9 @@ Actualizare de lizibilitate pentru etichetele dock-ului.
 
 Publicare: rulează `PUBLISH_TO_GITHUB.ps1`, apoi pornește workflow-ul GitHub Actions „Build and publish Homebrew IPK”.
 
-Păstrează versiunea instalată până când IPK-ul 1.1.4 este construit și verificat pe televizor.
+Păstrează versiunea instalată până când IPK-ul 1.1.5 este construit și verificat pe televizor.
+
+
+## v1.1.5 – Selector funcțional pentru intrările TV
+
+Butonul Inputs citește intrările reale din webOS External Input Manager, afișează HDMI/AV și Live TV și permite comutarea cu Magic Remote (săgeți, OK, BACK). Dacă serviciul TV nu răspunde, selectorul afișează eroarea în loc să nu facă nimic.

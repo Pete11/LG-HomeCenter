@@ -74,6 +74,25 @@
     </div>
   </section>
 
+  <section id="inputsOverlay" class="inputs-overlay hidden" aria-hidden="true">
+    <div class="inputs-panel" role="dialog" aria-modal="true" aria-labelledby="inputsTitle">
+      <div class="inputs-header">
+        <div>
+          <div class="eyebrow">WEBOS INPUT MANAGER</div>
+          <h1 id="inputsTitle">TV Inputs</h1>
+          <div class="inputs-subtitle">Choose an HDMI source, AV input or Live TV.</div>
+        </div>
+        <button id="closeInputsButton" class="close-button" type="button" aria-label="Close TV inputs">×</button>
+      </div>
+      <div id="inputsList" class="inputs-grid" aria-label="Available TV inputs"></div>
+      <div class="inputs-footer">
+        <span id="inputsStatus" class="inputs-status" role="status" aria-live="polite">Reading available TV inputs…</span>
+        <button id="refreshInputsButton" class="small-action" type="button">Refresh inputs</button>
+      </div>
+      <div class="inputs-hint">ARROWS · NAVIGATE　　OK · SWITCH INPUT　　BACK · CLOSE</div>
+    </div>
+  </section>
+
   <section id="forecastOverlay" class="forecast-overlay hidden" aria-hidden="true">
     <div class="forecast-panel" role="dialog" aria-modal="true" aria-labelledby="forecastTitle">
       <div class="forecast-header">

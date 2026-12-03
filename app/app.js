@@ -35,6 +35,7 @@
   let currentFocus = 0;
   let currentCategoryFocus = 0;
   let networkTimer = null;
+  let tvInputItems = [];
   let weatherState = { temperature: null, high: null, low: null, code: null, description: 'Loading weather', daily: null, location: 'Bucharest', updatedAt: null };
   let wallpaperObjectUrl = null;
   let dbPromise = null;
@@ -597,9 +598,131 @@
     if (category) focusAndReveal(category);
     resetIdleTimer();
   }
+  function closeInputsPicker() {
+    const overlay = $('inputsOverlay');
+    if (!overlay) return;
+    overlay.classList.add('hidden');
+    overlay.setAttribute('aria-hidden', 'true');
+    focusAndReveal($('inputsButton'));
+    resetIdleTimer();
+  }
+  function inputParamsFromDevice(device) {
+    if (device && device.params && typeof device.params === 'object') return device.params;
+    const uniqueId = device ? device.uniqueId : undefined;
+    if (uniqueId !== undefined && uniqueId !== null && String(uniqueId) !== '' && String(uniqueId) !== '-1') {
+      return { id: 'uniqueId', value: String(uniqueId) };
+    }
+    return {};
+  }
+  function normalizeTvInputs(payload) {
+    const devices = Array.isArray(payload && payload.devices) ? payload.devices
+      : (Array.isArray(payload && payload.inputs) ? payload.inputs : []);
+    return devices.filter(device => device && (device.appId || device.id)).map(device => {
+      const inputId = String(device.id || device.inputId || '');
+      const appId = String(device.appId || device.applicationId || '');
+      const signal = device.hdmiSignalExist !== undefined ? !!device.hdmiSignalExist
+        : (device.signal !== undefined ? !!device.signal : undefined);
+      const connected = device.hdmiPlugIn !== undefined ? !!device.hdmiPlugIn
+        : (device.connected !== undefined ? !!device.connected : (signal === true));
+      return {
+        id: appId,
+        inputId: inputId,
+        label: String(device.label || inputId || appId),
+        port: device.port,
+        connected: connected,
+        signal: signal,
+        active: !!device.activate,
+        params: inputParamsFromDevice(device),
+        builtIn: false
+      };
+    }).filter(item => item.id);
+  }
+  function renderTvInputs(items, statusText) {
+    const list = $('inputsList');
+    list.innerHTML = '';
+    items.forEach(item => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'input-option' + (item.active ? ' active-input' : '');
+      card.dataset.inputId = item.inputId;
+      card.setAttribute('aria-label', 'Switch to ' + item.label + (item.active ? ', currently active' : ''));
+      const icon = document.createElement('span');
+      icon.className = 'input-option-icon';
+      icon.textContent = item.builtIn ? 'TV' : (/HDMI/i.test(item.label) ? 'HDMI' : (/AV/i.test(item.label) ? 'AV' : '▣'));
+      const copy = document.createElement('span');
+      copy.className = 'input-option-copy';
+      const title = document.createElement('strong');
+      title.className = 'input-option-title';
+      title.textContent = item.label;
+      const state = document.createElement('span');
+      state.className = 'input-option-state';
+      state.textContent = item.builtIn ? 'TV tuner' : (item.active ? 'Currently active' : (item.signal === true ? 'Signal detected' : (item.connected ? 'Connected · no signal' : 'No signal detected')));
+      copy.append(title, state);
+      const chevron = document.createElement('span');
+      chevron.className = 'input-option-chevron';
+      chevron.textContent = item.active ? '✓' : '›';
+      card.append(icon, copy, chevron);
+      card.addEventListener('click', () => switchToTvInput(item));
+      list.appendChild(card);
+    });
+    $('inputsStatus').textContent = statusText || (items.length + ' inputs available. Select one to switch.');
+    const first = list.querySelector('.input-option.active-input') || list.querySelector('.input-option');
+    if (first) focusAndReveal(first);
+    else focusAndReveal($('refreshInputsButton'));
+  }
+  function loadTvInputs() {
+    $('inputsStatus').textContent = 'Reading available TV inputs…';
+    $('inputsList').innerHTML = '';
+    const command = "luna-send -n 1 -f luna://com.webos.service.eim/getAllInputStatus '{}' 2>/dev/null";
+    requestWebOSService('luna://org.webosbrew.hbchannel.service', 'exec', { command: command }, function (response) {
+      try {
+        if (response && response.error) throw new Error(String(response.error));
+        const payload = parseCommandJson(getCommandOutput(response));
+        if (payload.returnValue === false) throw new Error(payload.errorText || payload.errorCode || 'Input Manager rejected the request.');
+        const devices = normalizeTvInputs(payload);
+        const liveTv = { id: 'com.webos.app.livetv', inputId: 'LIVE_TV', label: 'Live TV', connected: true, signal: true, active: false, params: {}, builtIn: true };
+        tvInputItems = [liveTv].concat(devices);
+        const suffix = devices.length ? (devices.length + ' external input(s) found.') : 'No external inputs were reported by the TV.';
+        renderTvInputs(tvInputItems, suffix + ' Live TV is also available.');
+      } catch (error) {
+        console.warn('Could not read TV inputs from External Input Manager:', error);
+        tvInputItems = [{ id: 'com.webos.app.livetv', inputId: 'LIVE_TV', label: 'Live TV', connected: true, signal: true, active: false, params: {}, builtIn: true }];
+        renderTvInputs(tvInputItems, 'External inputs unavailable: ' + (error.message || 'webOS Input Manager error') + '. Live TV remains available.');
+      }
+    }, function (error) {
+      console.warn('TV input request failed:', error);
+      tvInputItems = [{ id: 'com.webos.app.livetv', inputId: 'LIVE_TV', label: 'Live TV', connected: true, signal: true, active: false, params: {}, builtIn: true }];
+      renderTvInputs(tvInputItems, 'Could not query external inputs: ' + (error.errorText || error.message || 'Homebrew root service unavailable') + '. Live TV remains available.');
+    });
+  }
+  function switchToTvInput(item) {
+    if (!item || !item.id) return;
+    $('inputsStatus').textContent = 'Switching to ' + item.label + '…';
+    requestWebOSService('luna://com.webos.applicationManager', 'launch', { id: item.id, params: item.params || {} }, function (response) {
+      if (response && response.returnValue === false) {
+        const message = response.errorText || 'Application Manager rejected the input.';
+        $('inputsStatus').textContent = 'Could not switch to ' + item.label + ': ' + message;
+        toast('Input switch failed: ' + message);
+        return;
+      }
+      toast('Switching to ' + item.label + '…');
+      closeInputsPicker();
+    }, function (error) {
+      const message = error.errorText || error.message || 'webOS Application Manager error';
+      $('inputsStatus').textContent = 'Could not switch to ' + item.label + ': ' + message;
+      toast('Input switch failed: ' + message);
+      console.warn('Input launch failed:', item, error);
+    });
+  }
   function openInputsPicker() {
-    // LG's built-in input picker app is the same picker used by the remote's Input key.
-    launchAppDirect('com.webos.app.quickinputpicker', 'Inputs');
+    const overlay = $('inputsOverlay');
+    if (!overlay) { toast('TV input picker is not available in this build.'); return; }
+    overlay.classList.remove('hidden');
+    overlay.setAttribute('aria-hidden', 'false');
+    $('inputsStatus').textContent = 'Reading available TV inputs…';
+    $('inputsList').innerHTML = '';
+    focusAndReveal($('refreshInputsButton'));
+    loadTvInputs();
   }
   function refreshNetworkStatus() {
     const command = "luna-send -n 1 -f luna://com.palm.connectionmanager/getStatus '{}' 2>/dev/null";
@@ -1580,6 +1703,7 @@
     const inSettings = !$('settingsOverlay').classList.contains('hidden');
     const forecastVisible = !$('forecastOverlay').classList.contains('hidden');
     const appLibraryVisible = !$('appLibraryOverlay').classList.contains('hidden');
+    const inputsVisible = !$('inputsOverlay').classList.contains('hidden');
     const saverVisible = !$('screensaver').classList.contains('hidden');
     const keyCode = Number(event.keyCode || event.which || 0);
     const key = String(event.key || event.keyIdentifier || '').toLowerCase();
@@ -1590,6 +1714,7 @@
 
     if (saverVisible) { event.preventDefault(); closeScreensaver(); return; }
     if (isBack) {
+      if (inputsVisible) { event.preventDefault(); event.stopPropagation(); closeInputsPicker(); return; }
       if (appLibraryVisible) { event.preventDefault(); event.stopPropagation(); closeAppLibrary(); return; }
       if (forecastVisible) { event.preventDefault(); closeForecast(); return; }
       if (inSettings) {
@@ -1599,6 +1724,37 @@
         return;
       }
       event.preventDefault();
+      return;
+    }
+    if (inputsVisible) {
+      if (direction) {
+        event.preventDefault();
+        const cards = Array.from($('inputsList').querySelectorAll('.input-option'));
+        const refresh = $('refreshInputsButton');
+        const close = $('closeInputsButton');
+        if (!cards.length) {
+          if (direction === 'down') focusAndReveal(refresh);
+          else if (direction === 'up') focusAndReveal(close);
+          return;
+        }
+        const index = cards.indexOf(active);
+        if (index < 0) {
+          if (direction === 'down') focusAndReveal(cards[0]);
+          else if (direction === 'up') focusAndReveal(close);
+          return;
+        }
+        const columns = Math.max(1, Math.floor($('inputsList').clientWidth / 360));
+        let next = index;
+        if (direction === 'left') next = Math.max(0, index - 1);
+        else if (direction === 'right') next = Math.min(cards.length - 1, index + 1);
+        else if (direction === 'up') next = Math.max(0, index - columns);
+        else if (direction === 'down') next = Math.min(cards.length - 1, index + columns);
+        focusAndReveal(cards[next]);
+        return;
+      }
+      if (isConfirm && active && active.tagName === 'BUTTON') {
+        event.preventDefault(); active.click(); return;
+      }
       return;
     }
     if (appLibraryVisible) {
@@ -1757,6 +1913,8 @@
     settingsContent.addEventListener('wheel', () => { closeAnyTvSelect(); }, { passive: true });
     $('settingsButton').addEventListener('focus', () => {});
     $('inputsButton').addEventListener('click', openInputsPicker);
+    $('closeInputsButton').addEventListener('click', closeInputsPicker);
+    $('refreshInputsButton').addEventListener('click', loadTvInputs);
     $('networkDisplay').addEventListener('click', () => toast('Network: ' + ($('networkName').textContent || 'Status unavailable')));
     $('weatherDisplay').addEventListener('click', openForecast);
     $('closeAppLibrary').addEventListener('click', closeAppLibrary);

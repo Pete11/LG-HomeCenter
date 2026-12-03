@@ -118,6 +118,12 @@ jobs:
           grep -q 'id="appRow"' app/index.html
           grep -q 'id="weatherHighLow"' app/index.html
           grep -q 'id="inputsButton"' app/index.html
+          grep -q 'id="inputsOverlay"' app/index.html
+          grep -q 'function openInputsPicker' app/app.js
+          grep -q 'function loadTvInputs' app/app.js
+          grep -q 'function switchToTvInput' app/app.js
+          grep -q 'luna://com.webos.service.eim/getAllInputStatus' app/app.js
+          grep -q 'com.webos.app.livetv' app/app.js
           grep -q 'id="networkDisplay" class="network-pill" type="button"' app/index.html
           grep -q 'id="networkName"' app/index.html
           grep -Fq "const HOME_TOP_CONTROL_IDS = ['weatherDisplay', 'inputsButton', 'networkDisplay', 'settingsButton'];" app/app.js
