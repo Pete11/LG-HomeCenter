@@ -1,13 +1,12 @@
-# LG Home Center v1.1.6
+# LG Home Center v1.1.7
 
-Active TV input and wallpaper Magic Remote navigation update.
+Settings sidebar navigation fix for the wallpaper gallery.
 
-- The top Inputs control now displays the active source label, such as HDMI 1, HDMI 2, HDMI 3, HDMI 4 or Live TV.
-- Active source status is refreshed on startup, every five seconds, and when the app regains focus.
-- The wallpaper gallery now uses two-dimensional directional navigation based on the actual card positions, so UP/DOWN moves between grid rows instead of following DOM order.
-- Wallpaper keyboard focus is more visible. OK selects the focused wallpaper; pointer selection remains available.
-- Existing input switching, wallpaper catalog, slideshow and launcher settings are preserved.
+- Pressing LEFT while a wallpaper card is focused now returns focus to the active tab in the Settings sidebar.
+- Pressing RIGHT from the Settings sidebar continues into the settings page using the existing navigation behavior.
+- UP, DOWN and RIGHT retain spatial navigation between wallpaper cards; OK applies the focused wallpaper.
+- The active TV input label, input picker, wallpaper catalog, slideshow and existing launcher settings from v1.1.6 are preserved.
 
 Publish with `PUBLISH_TO_GITHUB.ps1`, then run the GitHub Actions workflow “Build and publish Homebrew IPK”.
 
-Keep the currently installed version until IPK 1.1.6 is built and verified on the TV.
+Keep the currently installed version until IPK 1.1.7 is built and verified on the TV.

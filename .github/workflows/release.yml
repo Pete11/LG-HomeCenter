@@ -123,6 +123,8 @@ jobs:
           grep -q 'setInterval(refreshActiveTvInput, 5000)' app/app.js
           grep -q 'wallpaperGallery.contains(active)' app/app.js
           grep -q 'moveFocusSpatial(direction, wallpaperGallery)' app/app.js
+          grep -q 'function leaveWallpaperGalleryToSettingsSidebar' app/app.js
+          grep -q 'leaveWallpaperGalleryToSettingsSidebar();' app/app.js
           grep -q 'id="inputsOverlay"' app/index.html
           grep -q 'function openInputsPicker' app/app.js
           grep -q 'function loadTvInputs' app/app.js

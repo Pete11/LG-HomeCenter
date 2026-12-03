@@ -932,6 +932,12 @@
     const title = document.querySelector('.settings-tab.active'); $('settingsTitle').textContent = title ? title.textContent : 'General';
     if ($('settingsContent')) $('settingsContent').scrollTop = 0;
   }
+  function leaveWallpaperGalleryToSettingsSidebar() {
+    // LEFT exits the wallpaper grid and returns focus to the selected Settings tab.
+    const selectedTab = document.querySelector('.settings-tab.active') || document.querySelector('.settings-tab');
+    if (!selectedTab) return false;
+    return focusAndReveal(selectedTab);
+  }
   function renderAppIconPreview(container, app) {
     container.innerHTML = '';
     if (app && app.iconSrc) {
@@ -1851,6 +1857,10 @@
           if (wallpaperGallery && wallpaperGallery.contains(active) && active.classList && active.classList.contains('wallpaper-card')) {
             event.preventDefault();
             event.stopPropagation();
+            if (direction === 'left') {
+              leaveWallpaperGalleryToSettingsSidebar();
+              return;
+            }
             moveFocusSpatial(direction, wallpaperGallery);
             return;
           }
