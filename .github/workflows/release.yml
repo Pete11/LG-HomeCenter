@@ -113,7 +113,7 @@ jobs:
           grep -Fq 'font-weight: 900 !important;' app/styles.css
           grep -Fq 'font-size: clamp(19px, 1.15vw, 22px) !important;' app/styles.css
           grep -Fq 'font-size: clamp(18px, 1.08vw, 21px) !important;' app/styles.css
-          grep -Fq '-webkit-text-stroke: 0.55px' app/styles.css
+          grep -Fq -- '-webkit-text-stroke: 0.55px' app/styles.css
           grep -q 'id="categoryRow"' app/index.html
           grep -q 'id="appRow"' app/index.html
           grep -q 'id="weatherHighLow"' app/index.html
