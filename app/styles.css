@@ -542,3 +542,57 @@ body.glass-light .category-tile,body.glass-light .app-tile { border-color:rgba(2
   .category-row { grid-template-columns:repeat(5,minmax(0,1fr)); }
   .app-library-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+
+/* LG Home Center 1.1.1 — larger readable dock labels and unclipped tiles */
+:root {
+  --dock-tile-height: clamp(96px, 9.8vh, 108px);
+  --dock-icon-size: clamp(40px, 2.4vw, 48px);
+}
+.category-tile,
+.app-tile {
+  height: var(--dock-tile-height);
+  min-height: var(--dock-tile-height);
+  max-height: var(--dock-tile-height);
+  padding: 8px 8px 10px;
+  gap: 7px;
+  overflow: visible;
+}
+.category-symbol,
+.app-icon-image,
+.app-symbol {
+  flex: 0 0 var(--dock-icon-size);
+}
+.category-label {
+  display: block;
+  min-height: 1.2em;
+  max-width: 98%;
+  font-size: clamp(16px, 1.02vw, 19px);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.app-label {
+  display: block;
+  min-height: 1.2em;
+  max-width: 98%;
+  font-size: clamp(15px, .96vw, 18px);
+  font-weight: 650;
+  line-height: 1.2;
+  overflow: visible;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.category-tile:focus,
+.category-tile.focused,
+.app-tile:focus,
+.app-tile.focused {
+  z-index: 3;
+}
+@media (max-height: 850px) {
+  :root { --dock-tile-height: clamp(88px, 10.1vh, 96px); }
+  .category-label { font-size: clamp(15px, .98vw, 17px); }
+  .app-label { font-size: clamp(14px, .9vw, 16px); }
+}

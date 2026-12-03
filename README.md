@@ -1,8 +1,14 @@
-# LG Home Center — full webOS project (v1.1.0)
+# LG Home Center — full webOS project (v1.1.1)
+
+## v1.1.1 — Readable dock labels
+
+- Increased category and app label sizes.
+- Increased tile height slightly to prevent first-row label clipping.
+- Kept the two-row dock, wallpaper, weather, 37-image Movies library, and Magic Remote navigation.
 
 Custom launcher for rooted LG webOS TVs. This package includes the source, the complete user-supplied offline movie wallpaper collection, thumbnails, GitHub Actions workflow, and Windows publishing/build scripts.
 
-## v1.1.0 — 37-image offline movie library
+## v1.1.1 — 37-image offline movie library
 
 - Includes all **37 JPG images** supplied in `LG_WALL.zip`.
 - Preserves original image dimensions and quality; the gallery uses separate 480×270 thumbnails for fast browsing.
@@ -20,7 +26,7 @@ The 37 user-provided film wallpapers are packaged under `app/assets/wallpapers/m
 ## Publish the complete project to GitHub
 
 1. Extract the archive.
-2. Open PowerShell in the `LG-HomeCenter-v1.1.0-Full` folder.
+2. Open PowerShell in the `LG-HomeCenter-v1.1.1-Full` folder.
 3. Run:
 
    ```powershell
@@ -29,7 +35,7 @@ The 37 user-provided film wallpapers are packaged under `app/assets/wallpapers/m
 
 4. The script first runs `GENERATE_MOVIE_LIBRARY.ps1` to rebuild thumbnails and the local JS catalog from the images in the folder. It then syncs `Pete11/LG-HomeCenter`, preserves the `.git` history, replaces the project files, commits and pushes.
 5. Open GitHub → Actions → **Build and publish Homebrew IPK** → **Run workflow**.
-6. Verify Release `v1.1.0` includes the IPK and Homebrew manifest.
+6. Verify Release `v1.1.1` includes the IPK and Homebrew manifest.
 
 The script uses `Desktop\LG-HomeCenter-git` by default. If that clone already exists, it fetches and fast-forwards `main` before replacing the project. It does not force-push or rewrite Git history.
 
@@ -54,7 +60,7 @@ powershell -ExecutionPolicy Bypass -File .\build-ipk.ps1
 The movie catalog and thumbnail scripts use .NET `System.Drawing` and Windows PowerShell only; Python and Pillow are not required. The JSON catalog is serialized from a plain `System.Object[]` to avoid the Windows PowerShell 5.1 `Argument types do not match` failure. Run `PUBLISH_TO_GITHUB.ps1` directly; it generates thumbnails and the catalog before publishing.
 
 
-## v1.1.0 — Home screen redesign
+## v1.1.1 — Home screen redesign
 
 - Time, date, and weather are grouped at the upper left; weather shows current temperature and the day's high/low.
 - Inputs, the current Wi-Fi/Ethernet network label, and Settings sit at the upper right.

@@ -1,8 +1,14 @@
-# LG Home Center — proiect complet webOS (v1.1.0)
+# LG Home Center — proiect complet webOS (v1.1.1)
+
+## v1.1.1 — Etichete mai lizibile în dock
+
+- Mărit fontul denumirilor pentru categorii și aplicații.
+- Mărit puțin înălțimea cardurilor pentru a evita tăierea textului de pe primul rând.
+- Păstrate cele două rânduri, wallpaper-ul, vremea, cele 37 de imagini Movies și navigarea Magic Remote.
 
 Launcher personalizabil pentru televizoare LG webOS rootate. Arhiva include sursa completă, colecția de wallpaper-uri primită de la tine, miniaturi, workflow-ul GitHub Actions și scripturile Windows pentru publicare și construire IPK.
 
-## v1.1.0 — Bibliotecă offline cu 37 de imagini din filme
+## v1.1.1 — Bibliotecă offline cu 37 de imagini din filme
 
 - Include toate cele **37 de imagini JPG** din arhiva `LG_WALL.zip`.
 - Imaginile originale sunt păstrate la rezoluția și calitatea sursei.
@@ -21,7 +27,7 @@ Cele 37 de wallpaper-uri furnizate sunt în `app/assets/wallpapers/movies`. Mini
 ## Publicare completă pe GitHub
 
 1. Extrage arhiva.
-2. Deschide PowerShell în folderul `LG-HomeCenter-v1.1.0-Full`.
+2. Deschide PowerShell în folderul `LG-HomeCenter-v1.1.1-Full`.
 3. Execută:
 
    ```powershell
@@ -30,7 +36,7 @@ Cele 37 de wallpaper-uri furnizate sunt în `app/assets/wallpapers/movies`. Mini
 
 4. Scriptul rulează mai întâi `GENERATE_MOVIE_LIBRARY.ps1`, care reconstruiește miniaturile și catalogul JavaScript din toate imaginile din folder. Apoi sincronizează repository-ul `Pete11/LG-HomeCenter`, păstrează istoricul `.git`, înlocuiește fișierele proiectului, face commit și push.
 5. Intră în GitHub → Actions → **Build and publish Homebrew IPK** → **Run workflow**.
-6. Verifică Release `v1.1.0`, care trebuie să conțină IPK-ul și manifestul Homebrew.
+6. Verifică Release `v1.1.1`, care trebuie să conțină IPK-ul și manifestul Homebrew.
 
 Scriptul folosește implicit `Desktop\LG-HomeCenter-git`. Dacă acel clone există, descarcă modificările noi și face fast-forward înainte de înlocuirea proiectului. Nu folosește force-push și nu rescrie istoricul Git.
 
@@ -55,7 +61,7 @@ powershell -ExecutionPolicy Bypass -File .\build-ipk.ps1
 Scripturile de generare a catalogului și miniaturilor folosesc numai .NET `System.Drawing` și Windows PowerShell; nu este necesar Python sau Pillow. Catalogul JSON este serializat dintr-un `System.Object[]` simplu pentru a evita eroarea PowerShell 5.1 `Argument types do not match`. Rulează direct `PUBLISH_TO_GITHUB.ps1`; acesta generează miniaturile și catalogul înainte de publicare.
 
 
-## v1.1.0 — Interfață nouă
+## v1.1.1 — Interfață nouă
 
 - Ceasul, data și vremea sunt grupate în stânga sus; vremea afișează temperatura curentă și maximele/minimele zilei.
 - Inputs, numele rețelei Wi-Fi/Ethernet și Settings sunt în dreapta sus.
