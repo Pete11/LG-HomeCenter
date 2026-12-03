@@ -35,6 +35,8 @@
   let currentFocus = 0;
   let currentCategoryFocus = 0;
   let networkTimer = null;
+  let activeInputTimer = null;
+  let activeInputRequestPending = false;
   let tvInputItems = [];
   let weatherState = { temperature: null, high: null, low: null, code: null, description: 'Loading weather', daily: null, location: 'Bucharest', updatedAt: null };
   let wallpaperObjectUrl = null;
@@ -624,6 +626,8 @@
         : (device.signal !== undefined ? !!device.signal : undefined);
       const connected = device.hdmiPlugIn !== undefined ? !!device.hdmiPlugIn
         : (device.connected !== undefined ? !!device.connected : (signal === true));
+      const activateValue = device.activate;
+      const active = activateValue === true || activateValue === 1 || String(activateValue).toLowerCase() === 'true' || String(activateValue) === '1';
       return {
         id: appId,
         inputId: inputId,
@@ -631,11 +635,46 @@
         port: device.port,
         connected: connected,
         signal: signal,
-        active: !!device.activate,
+        active: active,
         params: inputParamsFromDevice(device),
         builtIn: false
       };
     }).filter(item => item.id);
+  }
+  function setActiveInputLabel(label) {
+    const value = String(label || 'TV').trim() || 'TV';
+    const name = $('activeInputName');
+    const button = $('inputsButton');
+    if (name) name.textContent = value;
+    if (button) {
+      button.setAttribute('aria-label', 'Open TV inputs. Current input: ' + value);
+      button.title = 'Current TV input: ' + value + '. Select to change inputs.';
+    }
+  }
+  function updateActiveInputFromItems(items) {
+    const active = (items || []).find(item => !item.builtIn && item.active);
+    // EIM reports external inputs only. When none is marked active, the TV is
+    // using its built-in Live TV source in the normal Home Center use case.
+    setActiveInputLabel(active ? active.label : 'Live TV');
+  }
+  function refreshActiveTvInput() {
+    if (activeInputRequestPending) return;
+    activeInputRequestPending = true;
+    const command = "luna-send -n 1 -f luna://com.webos.service.eim/getAllInputStatus '{}' 2>/dev/null";
+    requestWebOSService('luna://org.webosbrew.hbchannel.service', 'exec', { command: command }, function (response) {
+      activeInputRequestPending = false;
+      try {
+        if (response && response.error) throw new Error(String(response.error));
+        const payload = parseCommandJson(getCommandOutput(response));
+        if (payload.returnValue === false) throw new Error(payload.errorText || payload.errorCode || 'Input Manager rejected the request.');
+        updateActiveInputFromItems(normalizeTvInputs(payload));
+      } catch (error) {
+        console.warn('Could not refresh the active TV input:', error);
+      }
+    }, function (error) {
+      activeInputRequestPending = false;
+      console.warn('Active TV input request failed:', error);
+    });
   }
   function renderTvInputs(items, statusText) {
     const list = $('inputsList');
@@ -680,6 +719,7 @@
         const payload = parseCommandJson(getCommandOutput(response));
         if (payload.returnValue === false) throw new Error(payload.errorText || payload.errorCode || 'Input Manager rejected the request.');
         const devices = normalizeTvInputs(payload);
+        updateActiveInputFromItems(devices);
         const liveTv = { id: 'com.webos.app.livetv', inputId: 'LIVE_TV', label: 'Live TV', connected: true, signal: true, active: false, params: {}, builtIn: true };
         tvInputItems = [liveTv].concat(devices);
         const suffix = devices.length ? (devices.length + ' external input(s) found.') : 'No external inputs were reported by the TV.';
@@ -705,6 +745,7 @@
         toast('Input switch failed: ' + message);
         return;
       }
+      setActiveInputLabel(item.label);
       toast('Switching to ' + item.label + '…');
       closeInputsPicker();
     }, function (error) {
@@ -1806,6 +1847,13 @@
           }
         }
         if (page && page.contains(active)) {
+          const wallpaperGallery = $('wallpaperGallery');
+          if (wallpaperGallery && wallpaperGallery.contains(active) && active.classList && active.classList.contains('wallpaper-card')) {
+            event.preventDefault();
+            event.stopPropagation();
+            moveFocusSpatial(direction, wallpaperGallery);
+            return;
+          }
           const type = String(active.type || '').toLowerCase();
           if (active.classList && active.classList.contains('tv-select-option') && (direction === 'up' || direction === 'down')) {
             event.preventDefault(); moveFocusFromTvSelectMenu(direction, page); return;
@@ -1933,8 +1981,12 @@
     $('appRow').addEventListener('pointermove', updatePointerFocus, { passive: true });
     $('appRow').addEventListener('mousemove', updatePointerFocus, { passive: true });
     ['pointerdown','mousemove','touchstart','keydown'].forEach(name => window.addEventListener(name, () => { if (!$('screensaver').classList.contains('hidden')) closeScreensaver(); else resetIdleTimer(); }, { passive: true }));
-    updateClock(); setInterval(updateClock, 1000); scheduleWeather(); refreshNetworkStatus();
-    clearInterval(networkTimer); networkTimer = setInterval(refreshNetworkStatus, 30000); resetIdleTimer();
+    updateClock(); setInterval(updateClock, 1000); scheduleWeather(); refreshNetworkStatus(); refreshActiveTvInput();
+    clearInterval(networkTimer); networkTimer = setInterval(refreshNetworkStatus, 30000);
+    clearInterval(activeInputTimer); activeInputTimer = setInterval(refreshActiveTvInput, 5000);
+    window.addEventListener('focus', refreshActiveTvInput);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshActiveTvInput(); });
+    resetIdleTimer();
     requestPersistentStorage();
     (async function restoreWallpaperOnStartup() {
       let restored = false;

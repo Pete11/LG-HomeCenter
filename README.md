@@ -1,13 +1,13 @@
-# LG Home Center v1.1.5
+# LG Home Center v1.1.6
 
-Dock label readability update.
+Active TV input and wallpaper Magic Remote navigation update.
 
-- Category labels are slightly larger, up to 22 px at 1080p.
-- App shortcut labels are slightly larger, up to 21 px at 1080p.
-- Font weight is forced to 900 with an Arial Black fallback and a subtle text stroke so labels appear genuinely bold on webOS.
-- Icons, overall dock size, two-row layout, and wallpaper library remain unchanged.
-- Shorter displays use adjusted sizes to prevent clipping.
+- The top Inputs control now displays the active source label, such as HDMI 1, HDMI 2, HDMI 3, HDMI 4 or Live TV.
+- Active source status is refreshed on startup, every five seconds, and when the app regains focus.
+- The wallpaper gallery now uses two-dimensional directional navigation based on the actual card positions, so UP/DOWN moves between grid rows instead of following DOM order.
+- Wallpaper keyboard focus is more visible. OK selects the focused wallpaper; pointer selection remains available.
+- Existing input switching, wallpaper catalog, slideshow and launcher settings are preserved.
 
 Publish with `PUBLISH_TO_GITHUB.ps1`, then run the GitHub Actions workflow “Build and publish Homebrew IPK”.
 
-Keep the currently installed version until IPK 1.1.5 is built and verified on the TV.
+Keep the currently installed version until IPK 1.1.6 is built and verified on the TV.

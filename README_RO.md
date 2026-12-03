@@ -1,18 +1,13 @@
-# LG Home Center v1.1.5
+# LG Home Center v1.1.6
 
-Actualizare de lizibilitate pentru etichetele dock-ului.
+Actualizare pentru afișarea intrării TV active și navigarea galeriei de wallpaper-uri cu Magic Remote.
 
-- Textul categoriilor este puțin mai mare, până la 22 px la 1080p.
-- Textul shortcut-urilor este puțin mai mare, până la 21 px la 1080p.
-- Greutatea fontului este forțată la 900, cu fallback Arial Black și contur discret pentru a se vedea clar ca bold pe webOS.
-- Iconițele, dimensiunea generală a dock-ului, cele două rânduri și biblioteca de wallpaper-uri sunt păstrate.
-- Există reguli separate pentru ecrane cu înălțime mai mică, pentru a evita tăierea textului.
+- Butonul Inputs afișează acum sursa activă: HDMI 1, HDMI 2, HDMI 3, HDMI 4 sau Live TV.
+- Sursa activă este verificată la pornire, la fiecare cinci secunde și când aplicația revine în prim-plan.
+- În galeria wallpaper-urilor, săgețile navighează după poziția reală a cardurilor: stânga/dreapta între coloane și sus/jos între rânduri.
+- Selecția cu telecomanda are un contur mai vizibil. OK aplică wallpaper-ul selectat; selecția cu pointerul rămâne disponibilă.
+- Selectorul de intrări, slideshow-ul, biblioteca de imagini și setările existente sunt păstrate.
 
 Publicare: rulează `PUBLISH_TO_GITHUB.ps1`, apoi pornește workflow-ul GitHub Actions „Build and publish Homebrew IPK”.
 
-Păstrează versiunea instalată până când IPK-ul 1.1.5 este construit și verificat pe televizor.
-
-
-## v1.1.5 – Selector funcțional pentru intrările TV
-
-Butonul Inputs citește intrările reale din webOS External Input Manager, afișează HDMI/AV și Live TV și permite comutarea cu Magic Remote (săgeți, OK, BACK). Dacă serviciul TV nu răspunde, selectorul afișează eroarea în loc să nu facă nimic.
+Păstrează versiunea instalată până când IPK-ul 1.1.6 este construit și verificat pe televizor.
