@@ -1541,6 +1541,32 @@
     closeSettings();
     return true;
   }
+  const HOME_TOP_CONTROL_IDS = ['weatherDisplay', 'inputsButton', 'networkDisplay', 'settingsButton'];
+  function isHomeTopControl(element) {
+    return !!(element && HOME_TOP_CONTROL_IDS.includes(element.id));
+  }
+  function moveHomeTopControlFocus(active, direction) {
+    const controls = HOME_TOP_CONTROL_IDS.map(id => $(id)).filter(Boolean);
+    const index = controls.indexOf(active);
+    if (index < 0) return false;
+    if (direction === 'left' || direction === 'right') {
+      const nextIndex = index + (direction === 'right' ? 1 : -1);
+      if (nextIndex >= 0 && nextIndex < controls.length) focusAndReveal(controls[nextIndex]);
+      // Do not wrap at the edges: the visual order stays predictable.
+      return true;
+    }
+    if (direction === 'down') {
+      const firstCategory = categoryTiles()[0];
+      if (firstCategory) {
+        setCategoryFocus(0);
+        focusAndReveal(firstCategory);
+      }
+      return true;
+    }
+    if (direction === 'up') return true;
+    return false;
+  }
+
   function directionalKey(event) {
     const keyNames = [event.key, event.keyIdentifier].filter(Boolean).map(value => String(value).toLowerCase());
     const code = Number(event.keyCode || event.which || 0);
@@ -1665,6 +1691,16 @@
       return;
     }
 
+    // The top status/control row is a single directional navigation lane:
+    // Weather -> Inputs -> Network -> Settings. Network must be focusable
+    // (not a passive div), otherwise the remote skips it and falls back to the dock.
+    if (isHomeTopControl(active) && direction) {
+      event.preventDefault();
+      event.stopPropagation();
+      moveHomeTopControlFocus(active, direction);
+      return;
+    }
+
     const categoryIndex = active && active.classList && active.classList.contains('category-tile') ? Number(active.dataset.index) : -1;
     const tileIndex = active && active.classList && active.classList.contains('app-tile') ? Number(active.dataset.index) : -1;
     if (direction) {
@@ -1694,17 +1730,6 @@
           return;
         }
       }
-      if (active && active.id === 'weatherDisplay' && direction === 'down') {
-        event.preventDefault(); setCategoryFocus(0); focusAndReveal(categoryTiles()[0]); return;
-      }
-      if (active && (active.id === 'inputsButton' || active.id === 'settingsButton')) {
-        if (direction === 'left' || direction === 'right') {
-          event.preventDefault();
-          const target = active.id === 'inputsButton' ? $('settingsButton') : $('inputsButton');
-          focusAndReveal(target); return;
-        }
-        if (direction === 'down') { event.preventDefault(); setCategoryFocus(0); focusAndReveal(categoryTiles()[0]); return; }
-      }
       if (!active || !(active.classList && (active.classList.contains('app-tile') || active.classList.contains('category-tile'))) && !['weatherDisplay','settingsButton','inputsButton'].includes(active.id)) {
         event.preventDefault(); if (categoryTiles()[0]) { setCategoryFocus(0); focusAndReveal(categoryTiles()[0]); }
         return;
@@ -1712,6 +1737,7 @@
     }
     if (isConfirm) {
       if (active && ['weatherDisplay','settingsButton','inputsButton'].includes(active.id)) { event.preventDefault(); active.click(); return; }
+      if (active && active.id === 'networkDisplay') { event.preventDefault(); toast('Network: ' + ($('networkName').textContent || 'Status unavailable')); return; }
       if (active && active.classList && active.classList.contains('category-tile')) { event.preventDefault(); active.click(); return; }
       if (active && active.classList && active.classList.contains('app-tile')) { event.preventDefault(); launchApp(Number(active.dataset.index)); return; }
       event.preventDefault(); if (tiles()[currentFocus]) launchApp(currentFocus);
@@ -1731,6 +1757,7 @@
     settingsContent.addEventListener('wheel', () => { closeAnyTvSelect(); }, { passive: true });
     $('settingsButton').addEventListener('focus', () => {});
     $('inputsButton').addEventListener('click', openInputsPicker);
+    $('networkDisplay').addEventListener('click', () => toast('Network: ' + ($('networkName').textContent || 'Status unavailable')));
     $('weatherDisplay').addEventListener('click', openForecast);
     $('closeAppLibrary').addEventListener('click', closeAppLibrary);
     $('closeForecast').addEventListener('click', closeForecast);

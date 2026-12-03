@@ -450,7 +450,8 @@ input[type=file] { font-size:17px; }
 .top-action { cursor:pointer; transition:transform 130ms ease,outline-color 130ms ease,background 130ms ease; }
 .top-action:hover,.top-action:focus,.top-action:focus-visible { outline:2px solid rgba(255,255,255,.98); outline-offset:3px; transform:translateY(-1px); background:linear-gradient(145deg,rgba(74,101,135,.78),rgba(20,33,52,.76)); }
 .top-action-icon { font-size:clamp(17px,1.3vw,24px); line-height:1; }
-.network-pill { max-width:min(24vw,390px); justify-content:flex-start; overflow:hidden; color:rgba(255,255,255,.94); }
+.network-pill { max-width:min(24vw,390px); justify-content:flex-start; overflow:hidden; color:rgba(255,255,255,.94); cursor:pointer; font-family:inherit; }
+.network-pill:focus,.network-pill:focus-visible { outline:2px solid rgba(255,255,255,.98); outline-offset:3px; transform:translateY(-1px); background:linear-gradient(145deg,rgba(74,101,135,.78),rgba(20,33,52,.76)); }
 .network-icon { flex:0 0 auto; font-size:clamp(18px,1.45vw,27px); line-height:1; }
 #networkName { overflow:hidden; text-overflow:ellipsis; }
 .network-pill.network-offline { color:rgba(255,255,255,.64); border-color:rgba(255,255,255,.26); }
@@ -595,4 +596,36 @@ body.glass-light .category-tile,body.glass-light .app-tile { border-color:rgba(2
   :root { --dock-tile-height: clamp(88px, 10.1vh, 96px); }
   .category-label { font-size: clamp(15px, .98vw, 17px); }
   .app-label { font-size: clamp(14px, .9vw, 16px); }
+}
+
+/* LG Home Center 1.1.2 — slightly larger, bolder dock labels */
+:root {
+  --dock-tile-height: clamp(100px, 10.0vh, 112px);
+}
+.category-tile,
+.app-tile {
+  box-sizing: border-box;
+  padding: 8px 8px 10px;
+  gap: 7px;
+}
+.category-label {
+  font-size: clamp(18px, 1.10vw, 21px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: .005em;
+  text-shadow: 0 1px 3px rgba(0,0,0,.32);
+}
+.app-label {
+  font-size: clamp(17px, 1.02vw, 20px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: .005em;
+  overflow: visible;
+  text-overflow: clip;
+  text-shadow: 0 1px 3px rgba(0,0,0,.38);
+}
+@media (max-height: 850px) {
+  :root { --dock-tile-height: clamp(94px, 11.6vh, 104px); }
+  .category-label { font-size: clamp(17px, 1.08vw, 19px); }
+  .app-label { font-size: clamp(16px, 1.0vw, 18px); }
 }
