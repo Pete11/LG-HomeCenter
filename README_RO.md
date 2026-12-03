@@ -1,12 +1,13 @@
-# LG Home Center v1.1.3
+# LG Home Center v1.1.4
 
-Actualizare de navigare pentru Magic Remote.
+Actualizare de lizibilitate pentru etichetele dock-ului.
 
-- Săgețile stânga/dreapta navighează în ordinea: Weather → Inputs → Network → Settings.
-- Network este acum selectabil cu telecomanda și are contur vizibil la focus.
-- Săgeata jos din controalele superioare mută focusul la prima categorie din dock.
-- OK pe Network afișează starea conexiunii.
+- Textul categoriilor este puțin mai mare, până la 22 px la 1080p.
+- Textul shortcut-urilor este puțin mai mare, până la 21 px la 1080p.
+- Greutatea fontului este forțată la 900, cu fallback Arial Black și contur discret pentru a se vedea clar ca bold pe webOS.
+- Iconițele, dimensiunea generală a dock-ului, cele două rânduri și biblioteca de wallpaper-uri sunt păstrate.
+- Există reguli separate pentru ecrane cu înălțime mai mică, pentru a evita tăierea textului.
 
-Proiect complet pentru GitHub și Homebrew Channel. Rulează `PUBLISH_TO_GITHUB.ps1`, apoi pornește workflow-ul GitHub Actions „Build and publish Homebrew IPK”.
+Publicare: rulează `PUBLISH_TO_GITHUB.ps1`, apoi pornește workflow-ul GitHub Actions „Build and publish Homebrew IPK”.
 
-Păstrează versiunea instalată până când IPK-ul 1.1.3 este construit și verificat pe televizor.
+Păstrează versiunea instalată până când IPK-ul 1.1.4 este construit și verificat pe televizor.
