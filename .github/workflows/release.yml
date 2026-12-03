@@ -110,6 +110,13 @@ jobs:
           grep -q 'value="movies"' app/index.html
           grep -q "wallpaperSlideshowSource: 'movies'" app/app.js
           grep -q 'id="wallpaperImage"' app/index.html
+          grep -q 'id="categoryRow"' app/index.html
+          grep -q 'id="appRow"' app/index.html
+          grep -q 'id="weatherHighLow"' app/index.html
+          grep -q 'id="inputsButton"' app/index.html
+          grep -q 'id="networkName"' app/index.html
+          grep -q 'function renderCategories' app/app.js
+          grep -q 'function refreshNetworkStatus' app/app.js
           grep -q 'id="legacyPersonalWallpaperTools" hidden' app/index.html
           grep -q 'wallpaperSlideshowInterval' app/index.html
           grep -q 'async function collectSlideshowItems' app/app.js

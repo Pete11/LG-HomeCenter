@@ -69,10 +69,10 @@ if ([string]::IsNullOrWhiteSpace(($Changes -join ''))) {
     Write-Host "The repository already matches this v$Version archive. No commit is needed." -ForegroundColor Yellow
     exit 0
 }
-git -C $Destination commit -m "Publish LG Home Center v$Version movie wallpaper library"
+git -C $Destination commit -m "Publish LG Home Center v$Version home screen update"
 if ($LASTEXITCODE -ne 0) { throw 'git commit failed. Check Git user.name and user.email.' }
 git -C $Destination push origin main
 if ($LASTEXITCODE -ne 0) { throw 'git push failed. Complete GitHub authentication in your browser, then retry the push.' }
-Write-Host "Repository updated successfully. The complete v$Version project, movie wallpapers, and hidden workflow were published." -ForegroundColor Green
+Write-Host "Repository updated successfully. The complete v$Version project, wallpaper library, and hidden workflow were published." -ForegroundColor Green
 Write-Host "Local Git working copy: $Destination"
 Write-Host 'Next: open GitHub Actions and run Build and publish Homebrew IPK.' -ForegroundColor Cyan

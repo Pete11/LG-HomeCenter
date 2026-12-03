@@ -33,12 +33,15 @@
   let dimTimer = null;
   let toastTimer = null;
   let currentFocus = 0;
-  let weatherState = { temperature: null, code: null, description: 'Loading weather', daily: null, location: 'Bucharest', updatedAt: null };
+  let currentCategoryFocus = 0;
+  let networkTimer = null;
+  let weatherState = { temperature: null, high: null, low: null, code: null, description: 'Loading weather', daily: null, location: 'Bucharest', updatedAt: null };
   let wallpaperObjectUrl = null;
   let dbPromise = null;
 
   const $ = (id) => document.getElementById(id);
   const tiles = () => Array.from(document.querySelectorAll('.app-tile'));
+  const categoryTiles = () => Array.from(document.querySelectorAll('.category-tile'));
 
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
   function loadSettings() {
@@ -69,10 +72,17 @@
   function pad(value) { return String(value).padStart(2, '0'); }
   function updateClock() {
     const now = new Date();
-    const time = pad(now.getHours()) + ':' + pad(now.getMinutes());
-    const date = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
-    $('clockTime').textContent = time; $('clockDate').textContent = date.toUpperCase();
-    $('screensaverTime').textContent = time; $('screensaverDate').textContent = date.toUpperCase();
+    const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).format(now);
+    const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(now);
+    const monthDay = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric' }).format(now);
+    const hour = now.getHours();
+    const greeting = hour < 12 ? 'GOOD MORNING' : (hour < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING');
+    $('greetingText').textContent = greeting;
+    $('clockTime').textContent = time;
+    $('clockWeekday').textContent = weekday.toUpperCase();
+    $('clockDate').textContent = monthDay.toUpperCase();
+    $('screensaverTime').textContent = time;
+    $('screensaverDate').textContent = (weekday + ', ' + monthDay).toUpperCase();
   }
   function weatherDescription(code) {
     const map = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',56:'Freezing drizzle',57:'Heavy freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Heavy rain showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Severe thunderstorm with hail'};
@@ -96,14 +106,20 @@
       const forecastResponse = await fetch(forecastUrl, { cache: 'no-store' });
       if (!forecastResponse.ok) throw new Error('Forecast unavailable');
       const forecast = await forecastResponse.json();
-      const current = forecast.current;
-      weatherState = { temperature: Math.round(current.temperature_2m), code: current.weather_code, description: weatherDescription(current.weather_code), daily: forecast.daily || null, location: place.name, updatedAt: new Date() };
+      const current = forecast.current || {};
+      const daily = forecast.daily || {};
+      const high = daily.temperature_2m_max && daily.temperature_2m_max.length ? Math.round(daily.temperature_2m_max[0]) : null;
+      const low = daily.temperature_2m_min && daily.temperature_2m_min.length ? Math.round(daily.temperature_2m_min[0]) : null;
+      weatherState = { temperature: Math.round(current.temperature_2m), high: high, low: low, code: current.weather_code, description: weatherDescription(current.weather_code), daily: daily, location: place.name, updatedAt: new Date() };
       $('weatherTemp').textContent = weatherState.temperature + '°';
       $('weatherIcon').textContent = weatherSymbol(weatherState.code);
       $('weatherDetail').textContent = weatherState.description;
+      $('weatherHighLow').textContent = 'H: ' + (high == null ? '—' : high + '°') + '  L: ' + (low == null ? '—' : low + '°');
       $('screensaverWeather').textContent = weatherState.temperature + '° · ' + weatherState.description.toUpperCase();
     } catch (error) {
       $('weatherDetail').textContent = 'Weather unavailable';
+      $('weatherHighLow').textContent = 'Forecast unavailable';
+      console.warn('Weather refresh failed:', error);
     }
   }
   function formatForecastDate(isoDate) {
@@ -263,7 +279,7 @@
       });
     });
   }
-  function loadInstalledApps() {
+  function loadInstalledApps(onComplete) {
     $('installedAppsStatus').textContent = 'Reading the installed app list…';
     $('loadInstalledApps').disabled = true;
     const command = "luna-send -n 1 -f luna://com.webos.applicationManager/listLaunchPoints '{}' 2>/dev/null || luna-send -n 1 -f luna://com.webos.service.applicationmanager/listLaunchPoints '{}'";
@@ -295,14 +311,17 @@
         renderAppEditor();
         hydrateAssignedIcons();
         toast('Installed apps loaded. Choose an app for each shortcut.');
+        if (typeof onComplete === 'function') onComplete(null, installedApps);
       } catch (error) {
         $('installedAppsStatus').textContent = 'Could not load installed apps.';
         toast('App list error: ' + (error.message || 'Unknown error'));
+        if (typeof onComplete === 'function') onComplete(error, []);
       }
     }, function (error) {
       $('loadInstalledApps').disabled = false;
       $('installedAppsStatus').textContent = 'Homebrew root service unavailable.';
       toast('Could not read installed apps. Open Homebrew Channel and verify root status.');
+      if (typeof onComplete === 'function') onComplete(error || new Error('Homebrew root service unavailable.'), []);
       console.warn('Homebrew app-list request failed:', error);
     });
   }
@@ -466,6 +485,149 @@
       wallpaperSlideshowBusy = false;
     }
   }
+  const HOME_CATEGORIES = [
+    { id: 'apps', title: 'Apps', symbol: '▦', color: 'cat-apps', description: 'All installed apps' },
+    { id: 'streaming', title: 'Streaming', symbol: '▶', color: 'cat-streaming', description: 'Streaming services' },
+    { id: 'media', title: 'Media', symbol: '▣', color: 'cat-media', description: 'Media and players' },
+    { id: 'movies', title: 'Movies', symbol: '✦', color: 'cat-movies', description: 'Movie and cinema apps' },
+    { id: 'live', title: 'Live TV', symbol: 'LIVE', color: 'cat-live', description: 'Live TV and channels' }
+  ];
+  const LIBRARY_FILTERS = {
+    apps: null,
+    streaming: /netflix|youtube|prime|disney|hbo|max|hotstar|stream|stremio|nuvio|apple.?tv/i,
+    media: /plex|kodi|gallery|music|spotify|media|player|photo|nuvio|stremio/i,
+    movies: /movie|cinema|plex|kodi|stremio|nuvio|prime|netflix|disney|hbo/i,
+    live: /live|channel|iptv|tuner|television|livetv|live tv/i
+  };
+  function setCategoryFocus(index) {
+    const list = categoryTiles();
+    if (!list.length) return;
+    currentCategoryFocus = Math.max(0, Math.min(list.length - 1, index));
+    tiles().forEach(tile => tile.classList.remove('focused'));
+    list.forEach((tile, i) => tile.classList.toggle('focused', i === currentCategoryFocus));
+  }
+  function renderCategories() {
+    const row = $('categoryRow');
+    if (!row) return;
+    row.innerHTML = '';
+    HOME_CATEGORIES.forEach((category, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'category-tile ' + category.color;
+      button.dataset.index = String(index);
+      button.dataset.category = category.id;
+      button.setAttribute('aria-label', category.title + ' category');
+      const icon = document.createElement('span'); icon.className = 'category-symbol'; icon.textContent = category.symbol;
+      const label = document.createElement('span'); label.className = 'category-label'; label.textContent = category.title;
+      const sub = document.createElement('span'); sub.className = 'category-subtitle'; sub.textContent = category.description;
+      button.append(icon, label, sub);
+      button.addEventListener('click', () => openAppLibrary(category.id));
+      button.addEventListener('focus', () => setCategoryFocus(index));
+      button.addEventListener('pointerenter', () => focusCategoryFromPointer(button));
+      button.addEventListener('mouseenter', () => focusCategoryFromPointer(button));
+      row.appendChild(button);
+    });
+    setCategoryFocus(Math.min(currentCategoryFocus, HOME_CATEGORIES.length - 1));
+  }
+  function focusCategoryFromPointer(tile) {
+    const index = Number(tile && tile.dataset ? tile.dataset.index : NaN);
+    if (!Number.isInteger(index) || index < 0 || index >= categoryTiles().length) return;
+    setCategoryFocus(index);
+    if (document.activeElement !== tile) {
+      try { tile.focus({ preventScroll: true }); } catch (_) { tile.focus(); }
+    }
+  }
+  function openAppLibrary(categoryId) {
+    const category = HOME_CATEGORIES.find(item => item.id === categoryId) || HOME_CATEGORIES[0];
+    $('appLibraryTitle').textContent = category.title;
+    $('appLibrarySubtitle').textContent = category.description + ' · from this TV';
+    $('appLibraryStatus').textContent = 'Loading installed apps…';
+    $('appLibraryGrid').innerHTML = '';
+    $('appLibraryOverlay').classList.remove('hidden');
+    $('appLibraryOverlay').setAttribute('aria-hidden', 'false');
+    if (installedApps.length) {
+      renderAppLibrary(category);
+      return;
+    }
+    loadInstalledApps(function (error) {
+      if (error) {
+        $('appLibraryStatus').textContent = 'Could not read installed apps. Open Homebrew Channel and check that its root service is running.';
+        return;
+      }
+      renderAppLibrary(category);
+    });
+  }
+  function renderAppLibrary(category) {
+    const grid = $('appLibraryGrid');
+    grid.innerHTML = '';
+    const matcher = LIBRARY_FILTERS[category.id];
+    const visibleApps = installedApps.filter(item => !matcher || matcher.test(item.title + ' ' + item.id));
+    if (!visibleApps.length) {
+      $('appLibraryStatus').textContent = 'No installed apps matched this category. Open Apps to see the complete app list.';
+      return;
+    }
+    visibleApps.forEach(item => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'library-app-card';
+      card.setAttribute('aria-label', 'Open ' + item.title);
+      const icon = document.createElement('span'); icon.className = 'library-app-icon'; icon.textContent = item.title.slice(0, 1).toUpperCase();
+      const name = document.createElement('span'); name.className = 'library-app-name'; name.textContent = item.title;
+      card.append(icon, name);
+      card.addEventListener('click', () => {
+        closeAppLibrary();
+        launchAppDirect(item.id, item.title);
+      });
+      grid.appendChild(card);
+      resolveInstalledIcon(item, function (iconSrc) {
+        if (!iconSrc || !card.isConnected) return;
+        const image = document.createElement('img'); image.src = iconSrc; image.alt = '';
+        image.addEventListener('error', () => image.remove(), { once: true });
+        icon.textContent = ''; icon.appendChild(image);
+      });
+    });
+    $('appLibraryStatus').textContent = visibleApps.length + ' apps · select an app to open it.';
+    const first = grid.querySelector('.library-app-card');
+    if (first) first.focus();
+  }
+  function closeAppLibrary() {
+    $('appLibraryOverlay').classList.add('hidden');
+    $('appLibraryOverlay').setAttribute('aria-hidden', 'true');
+    const category = categoryTiles()[currentCategoryFocus];
+    if (category) focusAndReveal(category);
+    resetIdleTimer();
+  }
+  function openInputsPicker() {
+    // LG's built-in input picker app is the same picker used by the remote's Input key.
+    launchAppDirect('com.webos.app.quickinputpicker', 'Inputs');
+  }
+  function refreshNetworkStatus() {
+    const command = "luna-send -n 1 -f luna://com.palm.connectionmanager/getStatus '{}' 2>/dev/null";
+    requestWebOSService('luna://org.webosbrew.hbchannel.service', 'exec', { command: command }, function (response) {
+      try {
+        if (response.error) throw new Error(String(response.error));
+        const info = parseCommandJson(getCommandOutput(response));
+        const wifi = info.wifi || {};
+        const wired = info.wired || {};
+        let label = 'Offline';
+        if (wifi.state === 'connected') label = String(wifi.ssid || wifi.displayName || 'Wi-Fi');
+        else if (wired.state === 'connected') label = 'Ethernet';
+        const node = $('networkName');
+        if (node) node.textContent = label;
+        const icon = $('networkDisplay');
+        if (icon) icon.classList.toggle('network-offline', label === 'Offline');
+      } catch (error) {
+        $('networkName').textContent = 'Network unavailable';
+        $('networkDisplay').classList.add('network-offline');
+        console.warn('Network status could not be read:', error);
+      }
+    }, function (error) {
+      $('networkName').textContent = 'Network unavailable';
+      $('networkDisplay').classList.add('network-offline');
+      console.warn('Network status request failed:', error);
+    });
+  }
+
   function renderApps() {
     const row = $('appRow'); row.innerHTML = '';
     settings.apps = settings.apps.slice(0, 6);
@@ -503,7 +665,9 @@
   function setFocus(index) {
     const maxIndex = Math.max(0, tiles().length - 1);
     currentFocus = Math.max(0, Math.min(maxIndex, index));
-    tiles().forEach((tile, i) => { tile.classList.toggle('focused', i === currentFocus); });
+    categoryTiles().forEach(tile => tile.classList.remove('focused'));
+    const favoriteHasFocus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('app-tile');
+    tiles().forEach((tile, i) => { tile.classList.toggle('focused', !!favoriteHasFocus && i === currentFocus); });
   }
   function launchApp(index) {
     const app = settings.apps[index];
@@ -1274,6 +1438,11 @@
   function focusAndReveal(element) {
     if (!element) return false;
     try { element.focus({ preventScroll: true }); } catch (_) { element.focus(); }
+    const isDockTarget = element.classList && (element.classList.contains('category-tile') || element.classList.contains('app-tile'));
+    if (!isDockTarget) {
+      categoryTiles().forEach(tile => tile.classList.remove('focused'));
+      tiles().forEach(tile => tile.classList.remove('focused'));
+    }
     const content = $('settingsContent');
     const selectMenu = element.closest ? element.closest('.tv-select-menu:not(.hidden)') : null;
     if (selectMenu) {
@@ -1384,6 +1553,7 @@
   function handleKeyDown(event) {
     const inSettings = !$('settingsOverlay').classList.contains('hidden');
     const forecastVisible = !$('forecastOverlay').classList.contains('hidden');
+    const appLibraryVisible = !$('appLibraryOverlay').classList.contains('hidden');
     const saverVisible = !$('screensaver').classList.contains('hidden');
     const keyCode = Number(event.keyCode || event.which || 0);
     const key = String(event.key || event.keyIdentifier || '').toLowerCase();
@@ -1394,16 +1564,37 @@
 
     if (saverVisible) { event.preventDefault(); closeScreensaver(); return; }
     if (isBack) {
+      if (appLibraryVisible) { event.preventDefault(); event.stopPropagation(); closeAppLibrary(); return; }
       if (forecastVisible) { event.preventDefault(); closeForecast(); return; }
       if (inSettings) {
-        event.preventDefault();
-        event.stopPropagation();
+        event.preventDefault(); event.stopPropagation();
         if (typeof event.stopImmediatePropagation === 'function') event.stopImmediatePropagation();
         handleSettingsBack(active);
         return;
       }
-      // Do not repurpose BACK as Settings or app-exit. HOME is handled by Home Chooser.
       event.preventDefault();
+      return;
+    }
+    if (appLibraryVisible) {
+      if (direction) {
+        event.preventDefault();
+        const cards = Array.from($('appLibraryGrid').querySelectorAll('.library-app-card'));
+        if (!cards.length) {
+          if (direction === 'down') focusAndReveal($('closeAppLibrary'));
+          return;
+        }
+        let index = cards.indexOf(active);
+        if (index < 0) index = 0;
+        const columns = Math.max(1, Math.floor($('appLibraryGrid').clientWidth / 190));
+        let next = index;
+        if (direction === 'left') next = Math.max(0, index - 1);
+        else if (direction === 'right') next = Math.min(cards.length - 1, index + 1);
+        else if (direction === 'up') next = Math.max(0, index - columns);
+        else if (direction === 'down') next = Math.min(cards.length - 1, index + columns);
+        focusAndReveal(cards[next]);
+        return;
+      }
+      if (isConfirm && active && active.tagName === 'BUTTON') { event.preventDefault(); active.click(); }
       return;
     }
     if (forecastVisible) {
@@ -1433,12 +1624,9 @@
           }
         }
         if (page && page.contains(active)) {
-          const tag = String(active.tagName || '').toLowerCase();
           const type = String(active.type || '').toLowerCase();
           if (active.classList && active.classList.contains('tv-select-option') && (direction === 'up' || direction === 'down')) {
-            event.preventDefault();
-            moveFocusFromTvSelectMenu(direction, page);
-            return;
+            event.preventDefault(); moveFocusFromTvSelectMenu(direction, page); return;
           }
           if (active.classList && active.classList.contains('tv-select-trigger') && (direction === 'up' || direction === 'down')) {
             event.preventDefault();
@@ -1448,7 +1636,6 @@
             }
             return;
           }
-          // Range sliders and text inputs keep native left/right adjustment and caret behavior.
           if ((type === 'range' || isEditableTarget(active)) && (direction === 'left' || direction === 'right')) return;
           event.preventDefault();
           if (direction === 'up' || direction === 'down') {
@@ -1459,9 +1646,7 @@
           } else if (direction === 'left') {
             const selectedTab = document.querySelector('.settings-tab.active');
             if (selectedTab) focusAndReveal(selectedTab);
-          } else {
-            moveFocusSpatial(direction, page);
-          }
+          } else moveFocusSpatial(direction, page);
           return;
         }
         if (active && active.id === 'settingsContent') {
@@ -1476,38 +1661,64 @@
           event.preventDefault(); active.click(); return;
         }
         if (active.tagName === 'BUTTON') { event.preventDefault(); active.click(); return; }
-        // Let SELECT, INPUT and TEXTAREA keep their native OK/edit behavior.
       }
       return;
     }
 
+    const categoryIndex = active && active.classList && active.classList.contains('category-tile') ? Number(active.dataset.index) : -1;
+    const tileIndex = active && active.classList && active.classList.contains('app-tile') ? Number(active.dataset.index) : -1;
     if (direction) {
-      const tileIndex = active && active.classList && active.classList.contains('app-tile') ? Number(active.dataset.index) : -1;
-      if (tileIndex >= 0 && (direction === 'left' || direction === 'right')) {
+      if (categoryIndex >= 0) {
         event.preventDefault();
-        const next = (tileIndex + (direction === 'right' ? 1 : tiles().length - 1)) % Math.max(1, tiles().length);
-        setFocus(next); focusAndReveal(tiles()[next]); return;
+        if (direction === 'left' || direction === 'right') {
+          const next = (categoryIndex + (direction === 'right' ? 1 : categoryTiles().length - 1)) % Math.max(1, categoryTiles().length);
+          setCategoryFocus(next); focusAndReveal(categoryTiles()[next]); return;
+        }
+        if (direction === 'down') {
+          const next = Math.min(categoryIndex, tiles().length - 1);
+          if (tiles()[next]) { setFocus(next); focusAndReveal(tiles()[next]); }
+          return;
+        }
+        if (direction === 'up') { focusAndReveal($('weatherDisplay')); return; }
       }
-      if (tileIndex >= 0 && direction === 'up') { event.preventDefault(); focusAndReveal($('weatherDisplay')); return; }
-      if (tileIndex >= 0 && direction === 'down') { event.preventDefault(); focusAndReveal($('settingsButton')); return; }
-      if ((active && active.id === 'weatherDisplay' && direction === 'down') || (active && active.id === 'settingsButton' && direction === 'up')) {
-        event.preventDefault(); if (tiles()[currentFocus]) focusAndReveal(tiles()[currentFocus]); return;
+      if (tileIndex >= 0) {
+        if (direction === 'left' || direction === 'right') {
+          event.preventDefault();
+          const next = (tileIndex + (direction === 'right' ? 1 : tiles().length - 1)) % Math.max(1, tiles().length);
+          setFocus(next); focusAndReveal(tiles()[next]); return;
+        }
+        if (direction === 'up') {
+          event.preventDefault();
+          const next = Math.min(tileIndex, categoryTiles().length - 1);
+          if (categoryTiles()[next]) { setCategoryFocus(next); focusAndReveal(categoryTiles()[next]); }
+          return;
+        }
       }
-      if (active && (active.id === 'weatherDisplay' || active.id === 'settingsButton') && (direction === 'left' || direction === 'right')) {
-        event.preventDefault(); if (tiles()[currentFocus]) focusAndReveal(tiles()[currentFocus]); return;
+      if (active && active.id === 'weatherDisplay' && direction === 'down') {
+        event.preventDefault(); setCategoryFocus(0); focusAndReveal(categoryTiles()[0]); return;
       }
-      if (!active || !active.classList || !active.classList.contains('app-tile')) {
-        event.preventDefault(); if (tiles()[currentFocus]) focusAndReveal(tiles()[currentFocus]); return;
+      if (active && (active.id === 'inputsButton' || active.id === 'settingsButton')) {
+        if (direction === 'left' || direction === 'right') {
+          event.preventDefault();
+          const target = active.id === 'inputsButton' ? $('settingsButton') : $('inputsButton');
+          focusAndReveal(target); return;
+        }
+        if (direction === 'down') { event.preventDefault(); setCategoryFocus(0); focusAndReveal(categoryTiles()[0]); return; }
+      }
+      if (!active || !(active.classList && (active.classList.contains('app-tile') || active.classList.contains('category-tile'))) && !['weatherDisplay','settingsButton','inputsButton'].includes(active.id)) {
+        event.preventDefault(); if (categoryTiles()[0]) { setCategoryFocus(0); focusAndReveal(categoryTiles()[0]); }
+        return;
       }
     }
     if (isConfirm) {
-      if (active && (active.id === 'weatherDisplay' || active.id === 'settingsButton')) { event.preventDefault(); active.click(); return; }
+      if (active && ['weatherDisplay','settingsButton','inputsButton'].includes(active.id)) { event.preventDefault(); active.click(); return; }
+      if (active && active.classList && active.classList.contains('category-tile')) { event.preventDefault(); active.click(); return; }
       if (active && active.classList && active.classList.contains('app-tile')) { event.preventDefault(); launchApp(Number(active.dataset.index)); return; }
-      event.preventDefault(); launchApp(currentFocus);
+      event.preventDefault(); if (tiles()[currentFocus]) launchApp(currentFocus);
     }
   }
   function init() {
-    renderApps(); applyVisualSettings(); enhanceAllTvSelects(); bindSettings();
+    renderCategories(); renderApps(); applyVisualSettings(); enhanceAllTvSelects(); bindSettings();
     const settingsContent = $('settingsContent');
     settingsContent.addEventListener('focusin', event => {
       const focusedElement = event.target;
@@ -1519,7 +1730,9 @@
     });
     settingsContent.addEventListener('wheel', () => { closeAnyTvSelect(); }, { passive: true });
     $('settingsButton').addEventListener('focus', () => {});
+    $('inputsButton').addEventListener('click', openInputsPicker);
     $('weatherDisplay').addEventListener('click', openForecast);
+    $('closeAppLibrary').addEventListener('click', closeAppLibrary);
     $('closeForecast').addEventListener('click', closeForecast);
     window.addEventListener('keydown', handleKeyDown, true);
     document.addEventListener('pointerdown', event => {
@@ -1535,7 +1748,8 @@
     $('appRow').addEventListener('pointermove', updatePointerFocus, { passive: true });
     $('appRow').addEventListener('mousemove', updatePointerFocus, { passive: true });
     ['pointerdown','mousemove','touchstart','keydown'].forEach(name => window.addEventListener(name, () => { if (!$('screensaver').classList.contains('hidden')) closeScreensaver(); else resetIdleTimer(); }, { passive: true }));
-    updateClock(); setInterval(updateClock, 1000); scheduleWeather(); resetIdleTimer();
+    updateClock(); setInterval(updateClock, 1000); scheduleWeather(); refreshNetworkStatus();
+    clearInterval(networkTimer); networkTimer = setInterval(refreshNetworkStatus, 30000); resetIdleTimer();
     requestPersistentStorage();
     (async function restoreWallpaperOnStartup() {
       let restored = false;
@@ -1550,7 +1764,7 @@
       }
     })();
     startWallpaperSlideshow();
-    if (tiles()[0]) tiles()[0].focus();
+    if (categoryTiles()[0]) categoryTiles()[0].focus();
   }
   document.addEventListener('DOMContentLoaded', init);
 })();

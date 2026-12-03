@@ -11,29 +11,44 @@
   <main id="home" class="home-screen">
     <img id="wallpaperImage" class="wallpaper-image" alt="" aria-hidden="true">
     <div class="wallpaper-shade"></div>
-    <header class="topbar">
-      <div class="top-center">
-        <button type="button" class="weather-display" id="weatherDisplay" aria-label="Open 10-day weather forecast" aria-haspopup="dialog" aria-controls="forecastOverlay" title="Open 10-day forecast">
-          <div class="weather-main"><span class="weather-icon" id="weatherIcon">◌</span><span class="weather-temp" id="weatherTemp">--°</span></div>
-          <div class="weather-copy"><span class="weather-detail" id="weatherDetail">Loading weather</span><span class="weather-label">10-DAY FORECAST</span></div>
-        </button>
-        <div class="clock-display">
-          <div id="clockTime" class="clock-time">--:--</div>
-          <div id="clockDate" class="clock-date">--</div>
+    <header class="topbar" aria-label="Home status and system controls">
+      <div class="top-left-group">
+        <div class="greeting" id="greetingText">GOOD EVENING</div>
+        <div class="top-left-line">
+          <div class="clock-display">
+            <div id="clockTime" class="clock-time">--:--</div>
+          </div>
+          <span class="header-divider" aria-hidden="true"></span>
+          <div class="date-display">
+            <div id="clockWeekday" class="clock-weekday">THURSDAY</div>
+            <div id="clockDate" class="clock-date">DECEMBER 3</div>
+          </div>
+          <span class="header-divider weather-divider" aria-hidden="true"></span>
+          <button type="button" class="weather-display" id="weatherDisplay" aria-label="Open 10-day weather forecast" aria-haspopup="dialog" aria-controls="forecastOverlay" title="Open 10-day forecast">
+            <span class="weather-icon" id="weatherIcon">◌</span>
+            <span class="weather-temp" id="weatherTemp">--°</span>
+            <span class="weather-copy">
+              <span class="weather-detail" id="weatherDetail">Loading weather</span>
+              <span class="weather-high-low" id="weatherHighLow">H: --°  L: --°</span>
+            </span>
+          </button>
         </div>
+      </div>
+      <div class="top-actions">
+        <button id="inputsButton" class="top-action" type="button" aria-label="Open TV inputs"><span class="top-action-icon">▣</span><span>Inputs</span></button>
+        <div id="networkDisplay" class="network-pill" aria-live="polite" title="Current TV network connection"><span class="network-icon">⌁</span><span id="networkName">Checking network…</span></div>
+        <button id="settingsButton" class="top-action" type="button" aria-label="Open settings"><span class="top-action-icon">⚙</span><span>Settings</span></button>
       </div>
     </header>
 
-    <section class="dock-zone" aria-label="Favorite apps">
+    <section class="dock-zone" aria-label="App categories and favorite apps">
       <div class="dock-glass" id="dock">
+        <div class="category-row" id="categoryRow" aria-label="App categories"></div>
+        <div class="dock-row-divider" aria-hidden="true"></div>
         <div class="app-row" id="appRow" aria-label="Favorite apps"></div>
       </div>
-      <div class="dock-hint">OK · OPEN <span>　　</span> SETTINGS · CUSTOMIZE</div>
+      <div class="dock-hint">← / → MOVE　　↑ / ↓ SWITCH ROW　　OK · OPEN</div>
     </section>
-
-    <footer class="footerbar">
-      <button id="settingsButton" class="settings-button" type="button"><span class="settings-glyph">⚙</span> SETTINGS</button>
-    </footer>
   </main>
 
   <section id="screensaver" class="screensaver hidden" aria-hidden="true">
@@ -45,6 +60,18 @@
       <div class="screensaver-caption">HOME CENTER</div>
     </div>
     <div class="screensaver-exit">PRESS ANY KEY TO RETURN</div>
+  </section>
+
+  <section id="appLibraryOverlay" class="app-library-overlay hidden" aria-hidden="true">
+    <div class="app-library-panel" role="dialog" aria-modal="true" aria-labelledby="appLibraryTitle">
+      <div class="app-library-header">
+        <div><div class="eyebrow">HOME CENTER</div><h1 id="appLibraryTitle">Apps</h1><div id="appLibrarySubtitle" class="app-library-subtitle">Installed applications on this TV</div></div>
+        <button id="closeAppLibrary" class="close-button" type="button" aria-label="Close app library">×</button>
+      </div>
+      <div id="appLibraryGrid" class="app-library-grid" aria-label="Installed applications"></div>
+      <div id="appLibraryStatus" class="app-library-status" aria-live="polite">Loading installed apps…</div>
+      <div class="app-library-hint">ARROWS · NAVIGATE　　OK · OPEN　　BACK · CLOSE</div>
+    </div>
   </section>
 
   <section id="forecastOverlay" class="forecast-overlay hidden" aria-hidden="true">
@@ -171,7 +198,7 @@
               </div>
               <ol class="home-chooser-steps">
                 <li>Install <strong>Home Chooser</strong> from Homebrew Channel and open it once to complete its setup.</li>
-                <li>Then install or update LG Home Center 1.0.0. This version requests the Home Chooser launcher permission.</li>
+                <li>Then install or update LG Home Center 1.1.0. This version requests the Home Chooser launcher permission.</li>
                 <li>Open Home Chooser, select <strong>LG Home Center</strong>, press OK and confirm.</li>
                 <li>Press the physical HOME button to test. To restore the original interface, open Home Chooser and select <strong>LG Home (stock)</strong>.</li>
               </ol>
@@ -182,7 +209,7 @@
           <section class="settings-page" data-page="advanced">
             <div class="setting-card"><h2>Custom CSS</h2><p>Additional CSS rules. Avoid aggressive selectors that could hide controls or settings.</p><textarea id="customCss" spellcheck="false" placeholder=".clock-time { letter-spacing: .05em; }"></textarea><button id="applyCustomCss" class="small-action">Apply CSS</button></div>
             <div class="setting-card"><h2>Configuration</h2><p>Export your settings to a JSON file or import a previously saved backup.</p><div class="button-row"><button id="exportSettings" class="small-action">Export settings</button><label class="small-action file-button" for="importSettingsFile">Import settings</label><input id="importSettingsFile" type="file" accept="application/json" hidden></div></div>
-            <div class="setting-card"><h2>System information</h2><p>Home Center 1.0.0 · webOS TV app · Up to 6 shortcuts · Local settings</p><p class="muted">The HOME button is assigned through Home Chooser. TV power controls still require separate root-level integration.</p></div>
+            <div class="setting-card"><h2>System information</h2><p>Home Center 1.1.0 · webOS TV app · Up to 6 shortcuts · Local settings</p><p class="muted">The HOME button is assigned through Home Chooser. TV power controls still require separate root-level integration.</p></div>
           </section>
         </div>
         <div class="settings-actions"><span id="saveState">Settings are saved automatically on this device.</span><button id="doneSettings" class="primary-action">Done</button></div>
