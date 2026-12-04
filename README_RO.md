@@ -1,12 +1,12 @@
-# LG Home Center v1.1.7
+# LG Home Center v1.1.8
 
-Corecție pentru navigarea din galeria de wallpaper-uri către bara laterală Settings.
+Efect subtil de profunzime pentru pictogramele launcherului.
 
-- Când un card de wallpaper este selectat, săgeata STÂNGA mută focusul pe categoria activă din bara laterală Settings.
-- Săgeata DREAPTA din bara laterală continuă să intre în pagina de setări, folosind navigarea existentă.
-- SUS, JOS și DREAPTA păstrează navigarea spațială între wallpaper-uri; OK aplică imaginea selectată.
-- Sunt păstrate afișarea intrării TV active, selectorul de intrări, biblioteca de wallpaper-uri, slideshow-ul și setările din v1.1.6.
+- Pictogramele categoriilor și aplicațiilor din dock au acum umbre fine, pentru un aspect ușor reliefat.
+- La focus sau hover, pictogramele se ridică puțin și primesc o umbră ceva mai pronunțată.
+- Pictogramele meteo, rețea și comenzile din bara de sus au un efect similar, discret.
+- Sunt păstrate navigarea din Settings, afișarea intrării TV active, biblioteca de wallpaper-uri și slideshow-ul.
 
 Publicare: rulează `PUBLISH_TO_GITHUB.ps1`, apoi pornește workflow-ul GitHub Actions „Build and publish Homebrew IPK”.
 
-Păstrează versiunea instalată până când IPK-ul 1.1.7 este construit și verificat pe televizor.
+Păstrează versiunea instalată până când IPK-ul 1.1.8 este construit și verificat pe televizor.

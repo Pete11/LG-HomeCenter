@@ -676,3 +676,42 @@ body.glass-light .category-tile,body.glass-light .app-tile { border-color:rgba(2
 .inputs-hint { margin-top:18px; color:rgba(255,255,255,.38); text-align:center; font-size:11px; letter-spacing:.13em; }
 .input-option:focus-visible,.inputs-footer button:focus-visible,.inputs-header .close-button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 @media (max-width:760px) { .inputs-grid { grid-template-columns:1fr; } .input-option { min-height:82px; } .inputs-footer { align-items:flex-start; flex-direction:column; } }
+
+
+/* LG Home Center 1.1.8 — subtle floating depth for interface icons */
+.dock-glass .category-symbol,
+.dock-glass .app-symbol {
+  position: relative;
+  transform: translateY(-1px);
+  text-shadow: 0 2px 2px rgba(0,0,0,.38), 0 5px 11px rgba(0,0,0,.30), 0 -1px 0 rgba(255,255,255,.16);
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.28));
+  transition: transform 150ms ease, filter 150ms ease;
+}
+.dock-glass .app-icon-image {
+  transform: translateY(-1px);
+  filter: brightness(var(--icon-brightness)) drop-shadow(0 4px 5px rgba(0,0,0,.38)) drop-shadow(0 1px 1px rgba(255,255,255,.14));
+  transition: transform 150ms ease, filter 150ms ease;
+}
+.dock-glass .category-tile:hover .category-symbol,
+.dock-glass .category-tile:focus .category-symbol,
+.dock-glass .category-tile.focused .category-symbol,
+.dock-glass .app-tile:hover .app-symbol,
+.dock-glass .app-tile:focus .app-symbol,
+.dock-glass .app-tile.focused .app-symbol,
+.dock-glass .app-tile:hover .app-icon-image,
+.dock-glass .app-tile:focus .app-icon-image,
+.dock-glass .app-tile.focused .app-icon-image {
+  transform: translateY(-3px) scale(1.035);
+  filter: brightness(1.08) drop-shadow(0 6px 7px rgba(0,0,0,.36)) drop-shadow(0 1px 1px rgba(255,255,255,.18));
+}
+.topbar .top-action-icon,
+.topbar .network-icon,
+.topbar .weather-icon,
+.topbar .forecast-day-icon {
+  text-shadow: 0 2px 3px rgba(0,0,0,.42), 0 5px 10px rgba(0,0,0,.24);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.24));
+}
+body.glass-light .dock-glass .category-symbol,
+body.glass-light .dock-glass .app-symbol {
+  text-shadow: 0 2px 2px rgba(0,0,0,.34), 0 5px 10px rgba(0,0,0,.23), 0 -1px 0 rgba(255,255,255,.22);
+}

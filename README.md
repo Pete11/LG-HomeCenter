@@ -1,12 +1,12 @@
-# LG Home Center v1.1.7
+# LG Home Center v1.1.8
 
-Settings sidebar navigation fix for the wallpaper gallery.
+Subtle floating-depth styling for launcher icons.
 
-- Pressing LEFT while a wallpaper card is focused now returns focus to the active tab in the Settings sidebar.
-- Pressing RIGHT from the Settings sidebar continues into the settings page using the existing navigation behavior.
-- UP, DOWN and RIGHT retain spatial navigation between wallpaper cards; OK applies the focused wallpaper.
-- The active TV input label, input picker, wallpaper catalog, slideshow and existing launcher settings from v1.1.6 are preserved.
+- Category and app icons in the bottom dock now have soft drop shadows for a gently raised appearance.
+- Focused or hovered dock icons lift slightly and receive a little more shadow.
+- Weather, network and top action icons receive matching restrained depth.
+- Existing Settings navigation, active TV input display, wallpaper library and slideshow are preserved.
 
 Publish with `PUBLISH_TO_GITHUB.ps1`, then run the GitHub Actions workflow “Build and publish Homebrew IPK”.
 
-Keep the currently installed version until IPK 1.1.7 is built and verified on the TV.
+Keep the currently installed version until IPK 1.1.8 is built and verified on the TV.
