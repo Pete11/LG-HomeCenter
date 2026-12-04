@@ -1,13 +1,14 @@
-# LG Home Center v1.1.9
+# LG Home Center v1.1.10
 
-Full project archive for the LG webOS Home Center launcher.
+Complete source project for the LG webOS Home Center launcher.
 
-## v1.1.9
-- Stronger, always-visible floating depth for app icons and category symbols.
-- Real box shadows under app icon images, in addition to alpha-aware drop shadows.
-- More pronounced lift and shadow while a dock tile is focused.
-- Preserves the active TV input label, Magic Remote navigation, and wallpaper library from v1.1.8.
+## Changes in v1.1.10
+- Removed shadows from app/category pictograms and their labels inside the dock cards.
+- Applied layered cast shadows to the complete category and app cards, so the cards themselves appear to float.
+- Kept the white selection rim separate from the card shadow.
+- Allowed the dock-card shadows to extend beyond the glass panel without changing the app rows or navigation.
+- Preserved the active TV input label, Magic Remote navigation, and the 37-wallpaper library.
 
-Keep the currently installed version until IPK 1.1.9 is built and verified on the TV.
+Keep the currently installed version until IPK 1.1.10 is built and verified on the TV.
 
-Run `PUBLISH_TO_GITHUB.ps1` from Windows PowerShell to sync the project to the local Git repository and push it to GitHub.
+Run `PUBLISH_TO_GITHUB.ps1` from Windows PowerShell to sync the project with the local Git repository and publish it to GitHub.

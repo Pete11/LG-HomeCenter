@@ -677,89 +677,77 @@ body.glass-light .category-tile,body.glass-light .app-tile { border-color:rgba(2
 .input-option:focus-visible,.inputs-footer button:focus-visible,.inputs-header .close-button:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 @media (max-width:760px) { .inputs-grid { grid-template-columns:1fr; } .input-option { min-height:82px; } .inputs-footer { align-items:flex-start; flex-direction:column; } }
 
-
-/* LG Home Center 1.1.9 — visible floating depth for dock and topbar icons */
-.dock-glass .category-symbol,
-.dock-glass .app-symbol {
-  position: relative;
-  transform: translateY(-2px);
-  text-shadow:
-    0 1px 1px rgba(0,0,0,.52),
-    0 4px 5px rgba(0,0,0,.68),
-    0 9px 12px rgba(0,0,0,.48),
-    0 -1px 0 rgba(255,255,255,.24);
-  filter: drop-shadow(0 5px 7px rgba(0,0,0,.50));
-  -webkit-filter: drop-shadow(0 5px 7px rgba(0,0,0,.50));
-  transition: transform 160ms ease, filter 160ms ease, -webkit-filter 160ms ease;
+/* LG Home Center 1.1.10 — floating shadows belong to the dock cards, not their contents */
+/* Let card shadows extend beyond the glass panel; the panel's own pseudo-elements keep its rounded finish. */
+.dock-glass {
+  overflow: visible;
 }
 
-/* A real box shadow is added in addition to the alpha-aware drop shadow.
-   This keeps the floating edge visible even on icons with a dark/opaque background. */
-.dock-glass .app-icon-image {
-  box-sizing: border-box;
-  transform: translateY(-2px);
-  border: 1px solid rgba(255,255,255,.22);
-  border-radius: 10px;
-  background: rgba(8,12,20,.62);
+/* Remove depth effects from the pictograms and labels inside each card. */
+.dock-glass .category-tile .category-symbol,
+.dock-glass .app-tile .app-symbol {
+  transform: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+.dock-glass .app-tile .app-icon-image {
+  transform: none !important;
+  box-shadow: none !important;
+  filter: brightness(var(--icon-brightness)) !important;
+  -webkit-filter: brightness(var(--icon-brightness)) !important;
+}
+
+.dock-glass .category-tile .category-label,
+.dock-glass .app-tile .app-label {
+  text-shadow: none !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+/* The shadow is applied to the complete colored/dark tile surface. */
+.dock-glass .category-tile,
+.dock-glass .app-tile {
   box-shadow:
-    0 10px 17px -3px rgba(0,0,0,.82),
-    0 4px 7px rgba(0,0,0,.58),
-    0 1px 0 rgba(255,255,255,.22) inset;
-  filter: brightness(var(--icon-brightness)) drop-shadow(0 5px 7px rgba(0,0,0,.42));
-  -webkit-filter: brightness(var(--icon-brightness)) drop-shadow(0 5px 7px rgba(0,0,0,.42));
-  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease, -webkit-filter 160ms ease;
+    0 6px 9px -2px rgba(0,0,0,.70),
+    0 13px 17px -5px rgba(0,0,0,.56),
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -2px 3px rgba(0,0,0,.20) !important;
 }
 
-.dock-glass .category-tile:hover .category-symbol,
-.dock-glass .category-tile:focus .category-symbol,
-.dock-glass .category-tile.focused .category-symbol,
-.dock-glass .app-tile:hover .app-symbol,
-.dock-glass .app-tile:focus .app-symbol,
-.dock-glass .app-tile.focused .app-symbol {
-  transform: translateY(-4px) scale(1.06);
-  text-shadow:
-    0 2px 2px rgba(0,0,0,.58),
-    0 6px 8px rgba(0,0,0,.76),
-    0 12px 15px rgba(0,0,0,.52),
-    0 -1px 0 rgba(255,255,255,.28);
-  filter: drop-shadow(0 8px 10px rgba(0,0,0,.62));
-  -webkit-filter: drop-shadow(0 8px 10px rgba(0,0,0,.62));
-}
-
-.dock-glass .app-tile:hover .app-icon-image,
-.dock-glass .app-tile:focus .app-icon-image,
-.dock-glass .app-tile.focused .app-icon-image {
-  transform: translateY(-5px) scale(1.07);
-  border-color: rgba(255,255,255,.44);
+/* Selection remains a separate white rim, with a deeper cast shadow under the whole card. */
+.dock-glass .category-tile:hover,
+.dock-glass .category-tile:focus,
+.dock-glass .category-tile.focused,
+.dock-glass .app-tile:hover,
+.dock-glass .app-tile:focus,
+.dock-glass .app-tile.focused {
   box-shadow:
-    0 14px 22px -2px rgba(0,0,0,.88),
-    0 6px 10px rgba(0,0,0,.62),
-    0 1px 0 rgba(255,255,255,.28) inset;
-  filter: brightness(1.08) drop-shadow(0 8px 10px rgba(0,0,0,.58));
-  -webkit-filter: brightness(1.08) drop-shadow(0 8px 10px rgba(0,0,0,.58));
+    0 0 0 2px rgba(255,255,255,.83),
+    0 7px 11px -2px rgba(0,0,0,.76),
+    0 16px 21px -5px rgba(0,0,0,.62),
+    inset 0 1px 0 rgba(255,255,255,.25) !important;
 }
 
-.topbar .top-action-icon,
-.topbar .network-icon,
-.topbar .weather-icon,
-.topbar .forecast-day-icon {
-  text-shadow: 0 2px 3px rgba(0,0,0,.52), 0 6px 11px rgba(0,0,0,.42);
-  filter: drop-shadow(0 4px 6px rgba(0,0,0,.38));
-  -webkit-filter: drop-shadow(0 4px 6px rgba(0,0,0,.38));
-}
-
-body.glass-light .dock-glass .category-symbol,
-body.glass-light .dock-glass .app-symbol {
-  text-shadow:
-    0 1px 1px rgba(0,0,0,.46),
-    0 4px 6px rgba(0,0,0,.54),
-    0 9px 11px rgba(0,0,0,.36),
-    0 -1px 0 rgba(255,255,255,.30);
-}
-body.glass-light .dock-glass .app-icon-image {
-  border-color: rgba(255,255,255,.48);
+/* Keep the cards visibly elevated in the light-glass theme as well. */
+body.glass-light .dock-glass .category-tile,
+body.glass-light .dock-glass .app-tile {
   box-shadow:
-    0 10px 17px -3px rgba(0,0,0,.66),
-    0 4px 7px rgba(0,0,0,.42),
-    0 1px 0 rgba(255,255,255,.48) inset;
+    0 6px 9px -2px rgba(0,0,0,.60),
+    0 13px 17px -5px rgba(0,0,0,.46),
+    inset 0 1px 0 rgba(255,255,255,.32),
+    inset 0 -2px 3px rgba(0,0,0,.16) !important;
+}
+body.glass-light .dock-glass .category-tile:hover,
+body.glass-light .dock-glass .category-tile:focus,
+body.glass-light .dock-glass .category-tile.focused,
+body.glass-light .dock-glass .app-tile:hover,
+body.glass-light .dock-glass .app-tile:focus,
+body.glass-light .dock-glass .app-tile.focused {
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,.90),
+    0 7px 11px -2px rgba(0,0,0,.68),
+    0 16px 21px -5px rgba(0,0,0,.54),
+    inset 0 1px 0 rgba(255,255,255,.34) !important;
 }
