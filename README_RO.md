@@ -1,12 +1,13 @@
-# LG Home Center v1.1.8
+# LG Home Center v1.1.9
 
-Efect subtil de profunzime pentru pictogramele launcherului.
+Arhiva completă a proiectului launcher LG webOS Home Center.
 
-- Pictogramele categoriilor și aplicațiilor din dock au acum umbre fine, pentru un aspect ușor reliefat.
-- La focus sau hover, pictogramele se ridică puțin și primesc o umbră ceva mai pronunțată.
-- Pictogramele meteo, rețea și comenzile din bara de sus au un efect similar, discret.
-- Sunt păstrate navigarea din Settings, afișarea intrării TV active, biblioteca de wallpaper-uri și slideshow-ul.
+## Modificări în v1.1.9
+- Efect de profunzime mai vizibil și permanent pentru pictogramele aplicațiilor și simbolurile categoriilor.
+- Umbre reale sub imaginile pictogramelor, în plus față de umbrele care urmăresc transparența imaginii.
+- Ridicare și umbră mai pronunțate când un tile este selectat.
+- Păstrează afișarea intrării TV active, navigarea Magic Remote și biblioteca de wallpaper-uri din v1.1.8.
 
-Publicare: rulează `PUBLISH_TO_GITHUB.ps1`, apoi pornește workflow-ul GitHub Actions „Build and publish Homebrew IPK”.
+Păstrează versiunea instalată până când IPK-ul 1.1.9 este construit și verificat pe televizor.
 
-Păstrează versiunea instalată până când IPK-ul 1.1.8 este construit și verificat pe televizor.
+Rulează `PUBLISH_TO_GITHUB.ps1` din Windows PowerShell pentru sincronizarea proiectului cu repository-ul Git local și publicarea pe GitHub.

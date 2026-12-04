@@ -1,12 +1,13 @@
-# LG Home Center v1.1.8
+# LG Home Center v1.1.9
 
-Subtle floating-depth styling for launcher icons.
+Full project archive for the LG webOS Home Center launcher.
 
-- Category and app icons in the bottom dock now have soft drop shadows for a gently raised appearance.
-- Focused or hovered dock icons lift slightly and receive a little more shadow.
-- Weather, network and top action icons receive matching restrained depth.
-- Existing Settings navigation, active TV input display, wallpaper library and slideshow are preserved.
+## v1.1.9
+- Stronger, always-visible floating depth for app icons and category symbols.
+- Real box shadows under app icon images, in addition to alpha-aware drop shadows.
+- More pronounced lift and shadow while a dock tile is focused.
+- Preserves the active TV input label, Magic Remote navigation, and wallpaper library from v1.1.8.
 
-Publish with `PUBLISH_TO_GITHUB.ps1`, then run the GitHub Actions workflow “Build and publish Homebrew IPK”.
+Keep the currently installed version until IPK 1.1.9 is built and verified on the TV.
 
-Keep the currently installed version until IPK 1.1.8 is built and verified on the TV.
+Run `PUBLISH_TO_GITHUB.ps1` from Windows PowerShell to sync the project to the local Git repository and push it to GitHub.
