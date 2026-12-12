@@ -76,8 +76,8 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('app/appinfo.json', 'utf8'))"
           node - <<'NODE'
           const info = require('./app/appinfo.json');
-          if (info.id !== 'com.homecenter.launcher.test') throw new Error('Test build must use the separate app ID com.homecenter.launcher.test');
-          if (info.title !== 'Home Center TEST') throw new Error('Test build title must be clearly distinguishable');
+          if (info.id !== 'com.homecenter.launcher') throw new Error('Official build must use app ID com.homecenter.launcher');
+          if (info.title !== 'Home Center') throw new Error('Official build title must be Home Center');
           if (!Array.isArray(info.appCategory) || !info.appCategory.includes('home')) throw new Error('appinfo.json must declare appCategory: [\"home\"]');
           if (!Array.isArray(info.requiredPermissions) || !info.requiredPermissions.includes('org.webosbrew.homechooser.applications')) throw new Error('Home Chooser launcher permission is missing');
           NODE
@@ -186,10 +186,10 @@ jobs:
           python3 - <<'PY'
           import json, os
           manifest = {
-              "id": "com.homecenter.launcher.test",
+              "id": "com.homecenter.launcher",
               "version": os.environ["VERSION"],
               "type": "web",
-              "title": "LG Home Center TEST",
+              "title": "LG Home Center",
               "appDescription": "A customizable cinematic home launcher for LG webOS TVs.",
               "iconUri": os.environ["ICON_URL"],
               "sourceUrl": os.environ["SOURCE_URL"],
