@@ -11,7 +11,7 @@
       { name: 'Plex', appId: '', symbol: 'P', kind: 'plex' }
     ],
     textBrightness: 78, iconBrightness: 72, clockBrightness: 72, glassTransparency: 62, dockBlur: 10, glassTint: 'dark', glassGradient: 58,
-    pixelShift: false, idleDim: true, screensaverEnabled: true, screensaverDelay: 5, screensaverMode: 'clock',
+    pixelShift: false, idleDim: true, screensaverEnabled: false, screensaverDelay: 5, screensaverMode: 'clock',
     autoStandby: 'off', scheduledPowerOffEnabled: false, scheduledPowerOff: '01:00', customCss: '', wallpaperUrl: '', personalWallpaperId: '',
     wallpaperSlideshowEnabled: false, wallpaperSlideshowInterval: 10, wallpaperSlideshowSource: 'movies'
   };
@@ -60,6 +60,8 @@
       if (apps.length && /^Shortcut 6$/i.test(String(apps[apps.length - 1].name || '')) && !apps[apps.length - 1].appId && apps[apps.length - 1].kind === 'custom') apps.pop();
       if (!apps.length) apps = clone(DEFAULTS.apps);
       const merged = Object.assign(clone(DEFAULTS), saved, { apps });
+      // The in-app screensaver is not yet functional on webOS TV; keep it disabled until native integration is implemented.
+      merged.screensaverEnabled = false;
       if (typeof merged.personalWallpaperId !== 'string') merged.personalWallpaperId = '';
       if (merged.wallpaperSlideshowSource === 'cloud') merged.wallpaperSlideshowSource = 'personal';
       if (merged.wallpaperSlideshowSource === 'personal' && !merged.wallpaperSlideshowEnabled) merged.wallpaperSlideshowSource = 'movies';
