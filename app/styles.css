@@ -811,3 +811,9 @@ body.glass-light .dock-glass .app-tile.focused {
   filter: none !important;
 }
 
+
+/* Unfinished system integrations are intentionally omitted from the Settings UI. */
+.settings-page[data-page="idle"],
+.settings-page[data-page="power"] {
+  display: none !important;
+}
