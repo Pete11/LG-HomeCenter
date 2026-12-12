@@ -514,20 +514,6 @@
     movies: /movie|cinema|plex|kodi|stremio|nuvio|prime|netflix|disney|hbo/i,
     live: /live|channel|iptv|tuner|television|livetv|live tv/i
   };
-  function updateDockFocusIndicator(tile) {
-    const dock = $('dock');
-    const indicator = $('dockFocusIndicator');
-    if (!dock || !indicator || !tile) return;
-    const tileRect = tile.getBoundingClientRect();
-    const dockRect = dock.getBoundingClientRect();
-    const left = tileRect.left - dockRect.left - dock.clientLeft;
-    const top = tileRect.top - dockRect.top - dock.clientTop;
-    indicator.style.width = tileRect.width + 'px';
-    indicator.style.height = tileRect.height + 'px';
-    indicator.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
-    indicator.classList.add('visible');
-  }
-
   function setCategoryFocus(index) {
     const list = categoryTiles();
     if (!list.length) return;
@@ -539,7 +525,6 @@
     if (activeApp) activeApp.classList.remove('focused');
     currentCategoryFocus = nextIndex;
     next.classList.add('focused');
-    updateDockFocusIndicator(next);
   }
   function renderCategories() {
     const row = $('categoryRow');
@@ -904,7 +889,6 @@
     currentFocus = nextIndex;
     const favoriteHasFocus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('app-tile');
     next.classList.toggle('focused', !!favoriteHasFocus);
-    if (favoriteHasFocus) updateDockFocusIndicator(next);
   }
   function launchApp(index) {
     const app = settings.apps[index];
@@ -1685,8 +1669,6 @@
     if (!isDockTarget) {
       categoryTiles().forEach(tile => tile.classList.remove('focused'));
       tiles().forEach(tile => tile.classList.remove('focused'));
-      const dockFocusIndicator = $('dockFocusIndicator');
-      if (dockFocusIndicator) dockFocusIndicator.classList.remove('visible');
     }
     const content = $('settingsContent');
     const selectMenu = element.closest ? element.closest('.tv-select-menu:not(.hidden)') : null;
