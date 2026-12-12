@@ -495,7 +495,7 @@ input[type=file] { font-size:17px; }
 .app-tile { background:linear-gradient(145deg,rgba(10,12,16,.82),rgba(0,0,0,.65) 72%); gap:clamp(2px,.24vw,4px); }
 .app-tile:hover,.app-tile:focus,.app-tile.focused,.category-tile:hover,.category-tile:focus,.category-tile.focused {
   z-index:2; transform:translateY(-3px) scale(1.018); border-color:rgba(255,255,255,.98);
-  box-shadow:0 0 0 2px rgba(255,255,255,.83),0 9px 23px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25);
+  box-shadow:0 0 0 2.5px rgba(255,255,255,.83),0 9px 23px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.25);
   filter:brightness(1.08);
 }
 .app-tile:focus-visible,.category-tile:focus-visible { outline:2px solid rgba(255,255,255,.92); outline-offset:3px; }
@@ -791,4 +791,29 @@ body.glass-light .dock-glass .app-tile.focused {
     0 13px 17px -5px rgba(0,0,0,.46),
     inset 0 1px 0 rgba(255,255,255,.32),
     inset 0 -2px 3px rgba(0,0,0,.16) !important;
+}
+
+
+/* LG Home Center 1.1.12 — smooth per-card focus transitions for Magic Remote navigation */
+.dock-glass .category-tile,
+.dock-glass .app-tile {
+  transition: transform 190ms cubic-bezier(.22,.61,.36,1), border-color 190ms ease !important;
+}
+.dock-glass .category-tile:hover,
+.dock-glass .category-tile:focus,
+.dock-glass .category-tile.focused,
+.dock-glass .app-tile:hover,
+.dock-glass .app-tile:focus,
+.dock-glass .app-tile.focused {
+  transition: transform 190ms cubic-bezier(.22,.61,.36,1), border-color 190ms ease !important;
+  border-color: rgba(255,255,255,.98);
+  outline: none !important;
+  filter: none !important;
+}
+
+
+/* Unfinished system integrations are intentionally omitted from the Settings UI. */
+.settings-page[data-page="idle"],
+.settings-page[data-page="power"] {
+  display: none !important;
 }
