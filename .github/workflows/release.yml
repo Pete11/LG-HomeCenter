@@ -76,6 +76,8 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('app/appinfo.json', 'utf8'))"
           node - <<'NODE'
           const info = require('./app/appinfo.json');
+          if (info.id !== 'com.homecenter.launcher.test') throw new Error('Test build must use the separate app ID com.homecenter.launcher.test');
+          if (info.title !== 'Home Center TEST') throw new Error('Test build title must be clearly distinguishable');
           if (!Array.isArray(info.appCategory) || !info.appCategory.includes('home')) throw new Error('appinfo.json must declare appCategory: [\"home\"]');
           if (!Array.isArray(info.requiredPermissions) || !info.requiredPermissions.includes('org.webosbrew.homechooser.applications')) throw new Error('Home Chooser launcher permission is missing');
           NODE
