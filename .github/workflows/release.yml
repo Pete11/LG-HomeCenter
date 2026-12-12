@@ -184,10 +184,10 @@ jobs:
           python3 - <<'PY'
           import json, os
           manifest = {
-              "id": "com.homecenter.launcher",
+              "id": "com.homecenter.launcher.test",
               "version": os.environ["VERSION"],
               "type": "web",
-              "title": "LG Home Center",
+              "title": "LG Home Center TEST",
               "appDescription": "A customizable cinematic home launcher for LG webOS TVs.",
               "iconUri": os.environ["ICON_URL"],
               "sourceUrl": os.environ["SOURCE_URL"],
