@@ -514,12 +514,32 @@
     movies: /movie|cinema|plex|kodi|stremio|nuvio|prime|netflix|disney|hbo/i,
     live: /live|channel|iptv|tuner|television|livetv|live tv/i
   };
+  function updateDockFocusIndicator(tile) {
+    const dock = $('dock');
+    const indicator = $('dockFocusIndicator');
+    if (!dock || !indicator || !tile) return;
+    const tileRect = tile.getBoundingClientRect();
+    const dockRect = dock.getBoundingClientRect();
+    const left = tileRect.left - dockRect.left - dock.clientLeft;
+    const top = tileRect.top - dockRect.top - dock.clientTop;
+    indicator.style.width = tileRect.width + 'px';
+    indicator.style.height = tileRect.height + 'px';
+    indicator.style.transform = 'translate3d(' + left + 'px,' + top + 'px,0)';
+    indicator.classList.add('visible');
+  }
+
   function setCategoryFocus(index) {
     const list = categoryTiles();
     if (!list.length) return;
-    currentCategoryFocus = Math.max(0, Math.min(list.length - 1, index));
-    tiles().forEach(tile => tile.classList.remove('focused'));
-    list.forEach((tile, i) => tile.classList.toggle('focused', i === currentCategoryFocus));
+    const nextIndex = Math.max(0, Math.min(list.length - 1, index));
+    const previous = list[currentCategoryFocus];
+    const next = list[nextIndex];
+    if (previous && previous !== next) previous.classList.remove('focused');
+    const activeApp = document.querySelector('.app-tile.focused');
+    if (activeApp) activeApp.classList.remove('focused');
+    currentCategoryFocus = nextIndex;
+    next.classList.add('focused');
+    updateDockFocusIndicator(next);
   }
   function renderCategories() {
     const row = $('categoryRow');
@@ -547,7 +567,6 @@
   function focusCategoryFromPointer(tile) {
     const index = Number(tile && tile.dataset ? tile.dataset.index : NaN);
     if (!Number.isInteger(index) || index < 0 || index >= categoryTiles().length) return;
-    setCategoryFocus(index);
     if (document.activeElement !== tile) {
       try { tile.focus({ preventScroll: true }); } catch (_) { tile.focus(); }
     }
@@ -868,18 +887,24 @@
   function focusTileFromPointer(tile) {
     const index = Number(tile && tile.dataset ? tile.dataset.index : NaN);
     if (!Number.isInteger(index) || index < 0 || index >= tiles().length) return;
-    setFocus(index);
     if (document.activeElement !== tile) {
       try { tile.focus({ preventScroll: true }); } catch (_) { tile.focus(); }
     }
   }
   function safeClass(value) { return String(value || 'custom').replace(/[^a-z0-9_-]/gi, '').slice(0, 20) || 'custom'; }
   function setFocus(index) {
-    const maxIndex = Math.max(0, tiles().length - 1);
-    currentFocus = Math.max(0, Math.min(maxIndex, index));
-    categoryTiles().forEach(tile => tile.classList.remove('focused'));
+    const list = tiles();
+    if (!list.length) return;
+    const nextIndex = Math.max(0, Math.min(list.length - 1, index));
+    const previous = list[currentFocus];
+    const next = list[nextIndex];
+    if (previous && previous !== next) previous.classList.remove('focused');
+    const activeCategory = document.querySelector('.category-tile.focused');
+    if (activeCategory) activeCategory.classList.remove('focused');
+    currentFocus = nextIndex;
     const favoriteHasFocus = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('app-tile');
-    tiles().forEach((tile, i) => { tile.classList.toggle('focused', !!favoriteHasFocus && i === currentFocus); });
+    next.classList.toggle('focused', !!favoriteHasFocus);
+    if (favoriteHasFocus) updateDockFocusIndicator(next);
   }
   function launchApp(index) {
     const app = settings.apps[index];
@@ -1660,6 +1685,8 @@
     if (!isDockTarget) {
       categoryTiles().forEach(tile => tile.classList.remove('focused'));
       tiles().forEach(tile => tile.classList.remove('focused'));
+      const dockFocusIndicator = $('dockFocusIndicator');
+      if (dockFocusIndicator) dockFocusIndicator.classList.remove('visible');
     }
     const content = $('settingsContent');
     const selectMenu = element.closest ? element.closest('.tv-select-menu:not(.hidden)') : null;
@@ -1675,7 +1702,7 @@
       const margin = 32;
       if (er.top < cr.top + margin) content.scrollTop = Math.max(0, content.scrollTop - (cr.top + margin - er.top));
       else if (er.bottom > cr.bottom - margin) content.scrollTop += (er.bottom - (cr.bottom - margin));
-    } else if (element.scrollIntoView) {
+    } else if (!isDockTarget && element.scrollIntoView) {
       try { element.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) { /* older webOS */ }
     }
     return true;
@@ -1970,11 +1997,11 @@
         event.preventDefault();
         if (direction === 'left' || direction === 'right') {
           const next = (categoryIndex + (direction === 'right' ? 1 : categoryTiles().length - 1)) % Math.max(1, categoryTiles().length);
-          setCategoryFocus(next); focusAndReveal(categoryTiles()[next]); return;
+          focusAndReveal(categoryTiles()[next]); return;
         }
         if (direction === 'down') {
           const next = Math.min(categoryIndex, tiles().length - 1);
-          if (tiles()[next]) { setFocus(next); focusAndReveal(tiles()[next]); }
+          if (tiles()[next]) { focusAndReveal(tiles()[next]); }
           return;
         }
         if (direction === 'up') { focusAndReveal($('weatherDisplay')); return; }
@@ -1983,17 +2010,17 @@
         if (direction === 'left' || direction === 'right') {
           event.preventDefault();
           const next = (tileIndex + (direction === 'right' ? 1 : tiles().length - 1)) % Math.max(1, tiles().length);
-          setFocus(next); focusAndReveal(tiles()[next]); return;
+          focusAndReveal(tiles()[next]); return;
         }
         if (direction === 'up') {
           event.preventDefault();
           const next = Math.min(tileIndex, categoryTiles().length - 1);
-          if (categoryTiles()[next]) { setCategoryFocus(next); focusAndReveal(categoryTiles()[next]); }
+          if (categoryTiles()[next]) { focusAndReveal(categoryTiles()[next]); }
           return;
         }
       }
       if (!active || !(active.classList && (active.classList.contains('app-tile') || active.classList.contains('category-tile'))) && !['weatherDisplay','settingsButton','inputsButton'].includes(active.id)) {
-        event.preventDefault(); if (categoryTiles()[0]) { setCategoryFocus(0); focusAndReveal(categoryTiles()[0]); }
+        event.preventDefault(); if (categoryTiles()[0]) { focusAndReveal(categoryTiles()[0]); }
         return;
       }
     }
