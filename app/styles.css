@@ -794,7 +794,7 @@ body.glass-light .dock-glass .app-tile.focused {
 }
 
 
-/* LG Home Center 1.1.12 — animated shared focus marker for smooth Magic Remote navigation */
+/* LG Home Center 1.1.12 — smooth per-card focus transitions for Magic Remote navigation */
 .dock-glass .category-tile,
 .dock-glass .app-tile {
   transition: transform 190ms cubic-bezier(.22,.61,.36,1), border-color 190ms ease !important;
@@ -810,22 +810,4 @@ body.glass-light .dock-glass .app-tile.focused {
   outline: none !important;
   filter: none !important;
 }
-.dock-focus-indicator {
-  position: absolute;
-  z-index: 4;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  border: 2px solid rgba(255,255,255,.94);
-  border-radius: clamp(13px,1.12vw,21px);
-  background: rgba(255,255,255,.025);
-  box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 0 16px rgba(255,255,255,.10);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate3d(-1200px,-1200px,0);
-  transform-origin: top left;
-  transition: transform 190ms cubic-bezier(.22,.61,.36,1), width 140ms ease, height 140ms ease, opacity 100ms ease;
-  will-change: transform;
-}
-.dock-focus-indicator.visible { opacity: 1; }
+
