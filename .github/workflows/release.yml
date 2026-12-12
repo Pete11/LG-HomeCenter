@@ -114,7 +114,7 @@ jobs:
           grep -Fq 'font-size: clamp(19px, 1.15vw, 22px) !important;' app/styles.css
           grep -Fq 'font-size: clamp(18px, 1.08vw, 21px) !important;' app/styles.css
           grep -Fq -- '-webkit-text-stroke: 0.55px' app/styles.css
-          grep -Fq 'LG Home Center 1.1.10 — floating shadows belong to the dock cards, not their contents' app/styles.css
+          grep -Fq 'LG Home Center 1.1.11 — smoother rendering profile for webOS TV' app/styles.css
           grep -Fq '.dock-glass .category-tile,' app/styles.css
           grep -Fq '.dock-glass .app-tile' app/styles.css
           grep -Fq '0 6px 9px -2px rgba(0,0,0,.70)' app/styles.css
@@ -126,7 +126,14 @@ jobs:
           grep -q 'id="inputsButton"' app/index.html
           grep -q 'id="activeInputName"' app/index.html
           grep -q 'function refreshActiveTvInput' app/app.js
-          grep -q 'setInterval(refreshActiveTvInput, 5000)' app/app.js
+          grep -q 'setInterval(refreshActiveTvInput, 15000)' app/app.js
+          grep -q 'setInterval(refreshNetworkStatus, 60000)' app/app.js
+          grep -q 'networkRequestPending' app/app.js
+          grep -q 'handleDocumentVisibilityChange' app/app.js
+          grep -q 'const timeFormatter = new Intl.DateTimeFormat' app/app.js
+          grep -q 'dockBlur: 10' app/app.js
+          grep -q 'max="12" value="10"' app/index.html
+          grep -q 'transition: transform 110ms ease, border-color 110ms ease !important;' app/styles.css
           grep -q 'wallpaperGallery.contains(active)' app/app.js
           grep -q 'moveFocusSpatial(direction, wallpaperGallery)' app/app.js
           grep -q 'function leaveWallpaperGalleryToSettingsSidebar' app/app.js

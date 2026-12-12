@@ -10,7 +10,7 @@
       { name: 'Spotify', appId: '', symbol: '◉', kind: 'spotify' },
       { name: 'Plex', appId: '', symbol: 'P', kind: 'plex' }
     ],
-    textBrightness: 78, iconBrightness: 72, clockBrightness: 72, glassTransparency: 62, dockBlur: 16, glassTint: 'dark', glassGradient: 58,
+    textBrightness: 78, iconBrightness: 72, clockBrightness: 72, glassTransparency: 62, dockBlur: 10, glassTint: 'dark', glassGradient: 58,
     pixelShift: false, idleDim: true, screensaverEnabled: true, screensaverDelay: 5, screensaverMode: 'clock',
     autoStandby: 'off', scheduledPowerOffEnabled: false, scheduledPowerOff: '01:00', customCss: '', wallpaperUrl: '', personalWallpaperId: '',
     wallpaperSlideshowEnabled: false, wallpaperSlideshowInterval: 10, wallpaperSlideshowSource: 'movies'
@@ -36,6 +36,8 @@
   let currentCategoryFocus = 0;
   let networkTimer = null;
   let activeInputTimer = null;
+  let clockTimer = null;
+  let networkRequestPending = false;
   let activeInputRequestPending = false;
   let tvInputItems = [];
   let weatherState = { temperature: null, high: null, low: null, code: null, description: 'Loading weather', daily: null, location: 'Bucharest', updatedAt: null };
@@ -43,6 +45,9 @@
   let dbPromise = null;
 
   const $ = (id) => document.getElementById(id);
+  const timeFormatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  const weekdayFormatter = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
+  const monthDayFormatter = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric' });
   const tiles = () => Array.from(document.querySelectorAll('.app-tile'));
   const categoryTiles = () => Array.from(document.querySelectorAll('.category-tile'));
 
@@ -60,6 +65,9 @@
       if (merged.wallpaperSlideshowSource === 'personal' && !merged.wallpaperSlideshowEnabled) merged.wallpaperSlideshowSource = 'movies';
       delete merged.cloudWallpaperFeedUrl;
       if (!Number.isFinite(Number(saved.glassTransparency))) merged.glassTransparency = DEFAULTS.glassTransparency;
+      // Keep older saved values from enabling very expensive full-panel blur on webOS TV.
+      const savedBlur = Number(merged.dockBlur);
+      merged.dockBlur = Number.isFinite(savedBlur) ? Math.max(0, Math.min(12, savedBlur)) : DEFAULTS.dockBlur;
       delete merged.dockOpacity;
       return merged;
     } catch (_) { return clone(DEFAULTS); }
@@ -75,9 +83,9 @@
   function pad(value) { return String(value).padStart(2, '0'); }
   function updateClock() {
     const now = new Date();
-    const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).format(now);
-    const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' }).format(now);
-    const monthDay = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric' }).format(now);
+    const time = timeFormatter.format(now);
+    const weekday = weekdayFormatter.format(now);
+    const monthDay = monthDayFormatter.format(now);
     const hour = now.getHours();
     const greeting = hour < 12 ? 'GOOD MORNING' : (hour < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING');
     $('greetingText').textContent = greeting;
@@ -175,8 +183,11 @@
     $('weatherDisplay').focus(); resetIdleTimer();
   }
   function scheduleWeather() {
-    clearInterval(weatherTimer); refreshWeather();
-    weatherTimer = setInterval(refreshWeather, Math.max(15, Number(settings.weatherInterval) || 30) * 60000);
+    clearInterval(weatherTimer);
+    weatherTimer = null;
+    if (document.hidden) return;
+    refreshWeather();
+    weatherTimer = setInterval(() => { if (!document.hidden) refreshWeather(); }, Math.max(15, Number(settings.weatherInterval) || 30) * 60000);
   }
   function applyVisualSettings() {
     const root = document.documentElement;
@@ -184,7 +195,7 @@
     root.style.setProperty('--icon-brightness', Math.max(.15, settings.iconBrightness / 100));
     root.style.setProperty('--clock-brightness', Math.max(.15, settings.clockBrightness / 100));
     root.style.setProperty('--dock-glass-alpha', Math.max(.15, Math.min(.8, 1 - (settings.glassTransparency / 100))));
-    root.style.setProperty('--dock-blur', Math.max(0, settings.dockBlur) + 'px');
+    root.style.setProperty('--dock-blur', Math.max(0, Math.min(12, Number(settings.dockBlur) || 0)) + 'px');
     root.style.setProperty('--dock-gradient-alpha', Math.max(0, Math.min(1, Number(settings.glassGradient) / 100)) * .68);
     document.body.classList.toggle('glass-light', settings.glassTint === 'light');
     document.body.classList.toggle('pixel-shift', !!settings.pixelShift);
@@ -420,6 +431,7 @@
   function startWallpaperSlideshow() {
     clearInterval(wallpaperSlideshowTimer);
     wallpaperSlideshowTimer = null;
+    if (document.hidden) return;
     if (!settings.wallpaperSlideshowEnabled) {
       const status = $('wallpaperSlideshowStatus');
       if (status) status.textContent = 'Slideshow is off. Enable it to rotate through your selected wallpaper library.';
@@ -448,7 +460,7 @@
     }
   }
   async function advanceWallpaperSlideshow() {
-    if (wallpaperSlideshowBusy || !settings.wallpaperSlideshowEnabled) return;
+    if (document.hidden || wallpaperSlideshowBusy || !settings.wallpaperSlideshowEnabled) return;
     if (!$('settingsOverlay').classList.contains('hidden') || !$('forecastOverlay').classList.contains('hidden')) return;
     wallpaperSlideshowBusy = true;
     try {
@@ -658,7 +670,7 @@
     setActiveInputLabel(active ? active.label : 'Live TV');
   }
   function refreshActiveTvInput() {
-    if (activeInputRequestPending) return;
+    if (document.hidden || activeInputRequestPending) return;
     activeInputRequestPending = true;
     const command = "luna-send -n 1 -f luna://com.webos.service.eim/getAllInputStatus '{}' 2>/dev/null";
     requestWebOSService('luna://org.webosbrew.hbchannel.service', 'exec', { command: command }, function (response) {
@@ -766,8 +778,11 @@
     loadTvInputs();
   }
   function refreshNetworkStatus() {
+    if (document.hidden || networkRequestPending) return;
+    networkRequestPending = true;
     const command = "luna-send -n 1 -f luna://com.palm.connectionmanager/getStatus '{}' 2>/dev/null";
     requestWebOSService('luna://org.webosbrew.hbchannel.service', 'exec', { command: command }, function (response) {
+      networkRequestPending = false;
       try {
         if (response.error) throw new Error(String(response.error));
         const info = parseCommandJson(getCommandOutput(response));
@@ -786,10 +801,43 @@
         console.warn('Network status could not be read:', error);
       }
     }, function (error) {
+      networkRequestPending = false;
       $('networkName').textContent = 'Network unavailable';
       $('networkDisplay').classList.add('network-offline');
       console.warn('Network status request failed:', error);
     });
+  }
+
+  function startBackgroundRefreshTimers() {
+    clearInterval(networkTimer);
+    clearInterval(activeInputTimer);
+    networkTimer = null;
+    activeInputTimer = null;
+    if (document.hidden) return;
+    // These are system-service calls, not UI animation timers. Poll sparingly.
+    networkTimer = setInterval(refreshNetworkStatus, 60000);
+    activeInputTimer = setInterval(refreshActiveTvInput, 15000);
+  }
+
+  function handleDocumentVisibilityChange() {
+    if (document.hidden) {
+      clearInterval(clockTimer);
+      clockTimer = null;
+      clearInterval(weatherTimer);
+      weatherTimer = null;
+      clearInterval(wallpaperSlideshowTimer);
+      wallpaperSlideshowTimer = null;
+      startBackgroundRefreshTimers();
+      return;
+    }
+    updateClock();
+    clearInterval(clockTimer);
+    clockTimer = setInterval(updateClock, 1000);
+    scheduleWeather();
+    refreshNetworkStatus();
+    refreshActiveTvInput();
+    startBackgroundRefreshTimers();
+    startWallpaperSlideshow();
   }
 
   function renderApps() {
@@ -1991,11 +2039,14 @@
     $('appRow').addEventListener('pointermove', updatePointerFocus, { passive: true });
     $('appRow').addEventListener('mousemove', updatePointerFocus, { passive: true });
     ['pointerdown','mousemove','touchstart','keydown'].forEach(name => window.addEventListener(name, () => { if (!$('screensaver').classList.contains('hidden')) closeScreensaver(); else resetIdleTimer(); }, { passive: true }));
-    updateClock(); setInterval(updateClock, 1000); scheduleWeather(); refreshNetworkStatus(); refreshActiveTvInput();
-    clearInterval(networkTimer); networkTimer = setInterval(refreshNetworkStatus, 30000);
-    clearInterval(activeInputTimer); activeInputTimer = setInterval(refreshActiveTvInput, 5000);
-    window.addEventListener('focus', refreshActiveTvInput);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshActiveTvInput(); });
+    updateClock();
+    clockTimer = setInterval(updateClock, 1000);
+    scheduleWeather();
+    refreshNetworkStatus();
+    refreshActiveTvInput();
+    startBackgroundRefreshTimers();
+    window.addEventListener('focus', () => { refreshActiveTvInput(); refreshNetworkStatus(); });
+    document.addEventListener('visibilitychange', handleDocumentVisibilityChange);
     resetIdleTimer();
     requestPersistentStorage();
     (async function restoreWallpaperOnStartup() {
