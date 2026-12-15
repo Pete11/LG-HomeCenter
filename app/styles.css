@@ -1612,3 +1612,18 @@ body.glass-light .dock-glass .app-tile.focused {
   .dock-glass .category-tile .category-label,
   .dock-glass .app-tile .app-label { font-size:clamp(13px,.86vw,17px) !important; }
 }
+
+/* Final precedence fixes: category tiles use the same visible plaque, not legacy colored styles. */
+.dock-glass .category-tile::before,
+.dock-glass .app-tile::before,
+.dock-glass .category-tile::after,
+.dock-glass .app-tile::after {
+  display:block !important;
+}
+.dock-glass .category-tile.cat-apps,
+.dock-glass .category-tile.cat-streaming,
+.dock-glass .category-tile.cat-media,
+.dock-glass .category-tile.cat-movies,
+.dock-glass .category-tile.cat-live {
+  background:transparent !important;
+}
