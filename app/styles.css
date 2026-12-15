@@ -1379,3 +1379,236 @@ body.glass-light .dock-glass .app-tile.focused {
   .dock-glass .app-tile .app-label { font-size:clamp(17px,1.04vw,21px) !important; }
   .dock-glass .category-tile .category-label { font-size:clamp(14px,.86vw,17px) !important; }
 }
+
+/* LG Home Center 1.1.14 — one consistent glossy silver card system for ALL dock tiles */
+.dock-glass .category-tile,
+.dock-glass .app-tile {
+  position:relative !important;
+  isolation:isolate !important;
+  display:block !important;
+  box-sizing:border-box !important;
+  min-width:0 !important;
+  height:var(--dock-tile-height) !important;
+  min-height:var(--dock-tile-height) !important;
+  max-height:var(--dock-tile-height) !important;
+  padding:0 !important;
+  overflow:visible !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  transform:translateZ(0);
+  cursor:pointer;
+}
+
+/* Outer chrome bezel */
+.dock-glass .category-tile::before,
+.dock-glass .app-tile::before {
+  content:"";
+  position:absolute;
+  z-index:-2;
+  pointer-events:none;
+  left:2%;
+  right:2%;
+  top:34%;
+  bottom:1%;
+  border:2px solid rgba(255,255,255,.98);
+  border-radius:clamp(12px,1.05vw,19px);
+  background:linear-gradient(145deg,
+    #ffffff 0%,
+    #aeb2b6 7%,
+    #f9fafb 15%,
+    #858a8f 27%,
+    #f1f2f3 42%,
+    #777d82 57%,
+    #f5f6f7 70%,
+    #92979c 100%);
+  box-shadow:
+    0 5px 12px rgba(0,0,0,.62),
+    0 1px 2px rgba(255,255,255,.60),
+    inset 0 1px 2px rgba(255,255,255,.98),
+    inset 0 -3px 5px rgba(0,0,0,.35);
+}
+
+/* Dark inner rim and white glossy display surface */
+.dock-glass .category-tile::after,
+.dock-glass .app-tile::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  left:5.5%;
+  right:5.5%;
+  top:39%;
+  bottom:7%;
+  border:3px solid #34383c;
+  border-radius:clamp(9px,.82vw,15px);
+  background:linear-gradient(180deg,
+    #ffffff 0%,
+    #fbfbfb 43%,
+    #eceeef 72%,
+    #cfd2d5 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.99),
+    inset 0 -3px 7px rgba(0,0,0,.20);
+}
+
+/* Identical typography: name above the plaque, never inside it */
+.dock-glass .category-tile .category-label,
+.dock-glass .app-tile .app-label {
+  position:absolute !important;
+  z-index:2 !important;
+  top:1% !important;
+  left:0 !important;
+  right:0 !important;
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:29% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 2px !important;
+  overflow:hidden !important;
+  color:rgba(255,255,255,var(--text-brightness)) !important;
+  font-family:Arial,Helvetica,sans-serif !important;
+  font-size:clamp(14px,.95vw,19px) !important;
+  font-weight:400 !important;
+  line-height:1.15 !important;
+  letter-spacing:-.012em !important;
+  text-align:center !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+  -webkit-text-stroke:0 !important;
+  text-shadow:0 1px 6px rgba(0,0,0,.88),0 0 2px rgba(0,0,0,.65) !important;
+}
+
+/* Every category mark is centered on the same white plate */
+.dock-glass .category-tile .category-symbol {
+  position:absolute !important;
+  z-index:1 !important;
+  top:45% !important;
+  left:12% !important;
+  width:76% !important;
+  height:43% !important;
+  min-height:0 !important;
+  max-height:none !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  margin:0 !important;
+  color:#202326 !important;
+  font-family:Arial,Helvetica,sans-serif !important;
+  font-size:clamp(29px,2.2vw,43px) !important;
+  font-weight:700 !important;
+  line-height:1 !important;
+  text-shadow:none !important;
+}
+.dock-glass .category-tile.cat-live .category-symbol {
+  font-size:clamp(18px,1.45vw,27px) !important;
+  letter-spacing:.06em !important;
+}
+.dock-glass .category-tile .category-subtitle { display:none !important; }
+
+/* All app marks use the same centered logo zone and dimensions */
+.dock-glass .app-tile .app-icon-image,
+.dock-glass .app-tile .app-symbol {
+  position:absolute !important;
+  z-index:1 !important;
+  top:45% !important;
+  left:12% !important;
+  width:76% !important;
+  height:43% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  max-width:76% !important;
+  max-height:43% !important;
+  margin:0 !important;
+  padding:0 !important;
+  object-fit:contain !important;
+  border:0 !important;
+  border-radius:5px !important;
+  background:transparent !important;
+  filter:brightness(var(--icon-brightness));
+  transform:none !important;
+}
+.dock-glass .app-tile .app-symbol {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  color:#202326 !important;
+  font-family:Arial,Helvetica,sans-serif !important;
+  font-size:clamp(30px,2.25vw,44px) !important;
+  font-weight:700 !important;
+  line-height:1 !important;
+  text-shadow:none !important;
+}
+.dock-glass .app-tile .symbol-nuvio {
+  width:clamp(39px,3.8vw,66px) !important;
+  height:clamp(39px,3.8vw,66px) !important;
+  left:50% !important;
+  top:66.5% !important;
+  transform:translate(-50%,-50%) !important;
+  border:3px solid #34383c !important;
+  border-radius:12px !important;
+}
+.dock-glass .app-tile .symbol-spotify { color:#159447 !important; }
+.dock-glass .app-tile .symbol-plex { color:#d88917 !important; }
+.dock-glass .app-tile .symbol-prime,
+.dock-glass .app-tile .symbol-prime small { color:#151515 !important; }
+
+/* YouTube wordmark is rendered as a full-size mark, not a tiny app thumbnail. */
+.dock-glass .app-tile .app-brand-youtube {
+  position:absolute !important;
+  z-index:1 !important;
+  top:45% !important;
+  left:7% !important;
+  width:86% !important;
+  height:43% !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:clamp(5px,.42vw,9px) !important;
+  white-space:nowrap !important;
+}
+.dock-glass .app-tile .app-brand-youtube .youtube-play {
+  display:inline-flex !important;
+  flex:0 0 auto !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:clamp(29px,2.45vw,47px) !important;
+  height:clamp(22px,1.82vw,35px) !important;
+  border-radius:8px !important;
+  background:#e62117 !important;
+  color:#fff !important;
+  font-family:Arial,Helvetica,sans-serif !important;
+  font-size:clamp(16px,1.35vw,25px) !important;
+  line-height:1 !important;
+}
+.dock-glass .app-tile .app-brand-youtube .youtube-word {
+  color:#151515 !important;
+  font-family:Arial,Helvetica,sans-serif !important;
+  font-size:clamp(18px,1.42vw,27px) !important;
+  font-weight:800 !important;
+  letter-spacing:-.065em !important;
+  line-height:1 !important;
+}
+.dock-glass .app-tile[data-kind="youtube"] .app-icon-image,
+.dock-glass .app-tile[data-kind="youtube"] .app-symbol { display:none !important; }
+
+/* Uniform focus response, preserving the existing lightweight animation */
+.dock-glass .category-tile:hover,
+.dock-glass .category-tile:focus,
+.dock-glass .category-tile.focused,
+.dock-glass .app-tile:hover,
+.dock-glass .app-tile:focus,
+.dock-glass .app-tile.focused {
+  z-index:4 !important;
+  transform:translateY(-3px) scale(1.025) !important;
+  outline:2px solid rgba(255,255,255,.88) !important;
+  outline-offset:3px !important;
+  filter:none !important;
+}
+@media (max-height:850px) {
+  .dock-glass .category-tile .category-label,
+  .dock-glass .app-tile .app-label { font-size:clamp(13px,.86vw,17px) !important; }
+}
