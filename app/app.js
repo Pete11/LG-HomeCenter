@@ -855,7 +855,7 @@
     if (/youtube/.test(value + ' ' + kindValue)) return '#E62117';
     if (/live|channel|iptv|livetv/.test(value + ' ' + kindValue)) return '#BFC5CC';
     if (/nuvio/.test(value + ' ' + kindValue)) return '#000000';
-    if (/homebrew/.test(value + ' ' + kindValue)) return '#E51E88';
+    if (/homebrew/.test(value + ' ' + kindValue)) return '#D01080';
     if (/glasshouse/.test(value + ' ' + kindValue)) return '#000000';
     if (/^apps$/.test(value)) return '#48A9E8';
     return '#000000';
