@@ -853,10 +853,20 @@
     row.style.setProperty('--app-count', count);
     settings.apps.forEach((app, index) => {
       const button = document.createElement('button'); button.className = 'app-tile'; button.type = 'button'; button.dataset.index = String(index);
-      const fallback = document.createElement('span'); fallback.className = 'app-symbol symbol-' + safeClass(app.kind); fallback.textContent = app.symbol === 'prime' ? '' : (app.symbol || '◇');
+      const appKind = safeClass(app.kind || 'custom');
+      button.dataset.kind = appKind;
+      const isYouTube = appKind === 'youtube' || String(app.name || '').trim().toLowerCase() === 'youtube';
+      const fallback = document.createElement('span'); fallback.className = 'app-symbol symbol-' + appKind; fallback.textContent = app.symbol === 'prime' ? '' : (app.symbol || '◇');
       if (app.kind === 'prime') fallback.innerHTML = 'prime<br><small>video</small>';
       if (app.iconColor && /^#[0-9a-f]{3,8}$/i.test(app.iconColor)) button.style.setProperty('--app-icon-bg', app.iconColor);
-      if (app.iconSrc) {
+      if (isYouTube) {
+        button.dataset.kind = 'youtube';
+        const brand = document.createElement('span'); brand.className = 'app-brand-youtube'; brand.setAttribute('aria-hidden', 'true');
+        const play = document.createElement('span'); play.className = 'youtube-play'; play.textContent = '▶';
+        const word = document.createElement('span'); word.className = 'youtube-word'; word.textContent = 'YouTube';
+        brand.append(play, word);
+        button.appendChild(brand);
+      } else if (app.iconSrc) {
         const image = document.createElement('img'); image.className = 'app-icon-image'; image.alt = (app.name || 'Application') + ' icon'; image.src = app.iconSrc;
         image.addEventListener('error', () => { image.remove(); if (!button.contains(fallback)) button.insertBefore(fallback, button.firstChild); });
         button.appendChild(image);
