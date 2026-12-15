@@ -874,44 +874,136 @@
   /* Extract the strongest visible brand color from an app's actual icon.
      Transparent/white/black pixels are ignored so a neutral canvas does not
      wash out the color of the icon. */
-  function extractDominantIconColor(image, callback) {
+  /* Remove a uniform square icon backdrop, keep the actual logo, and sample
+     the logo's dominant hue for the card face. */
+  function processAppIconImage(image, callback) {
     try {
       if (!image || !image.complete || !image.naturalWidth || !image.naturalHeight) return;
+      if (image.dataset && image.dataset.homeCenterIconProcessed === '1') return;
+
+      const size = 128;
       const canvas = document.createElement('canvas');
-      canvas.width = 32;
-      canvas.height = 32;
+      canvas.width = size;
+      canvas.height = size;
       const context = canvas.getContext('2d', { willReadFrequently: true });
       if (!context) return;
-      context.clearRect(0, 0, 32, 32);
-      context.drawImage(image, 0, 0, 32, 32);
-      const pixels = context.getImageData(0, 0, 32, 32).data;
+
+      const scale = Math.min(size / image.naturalWidth, size / image.naturalHeight);
+      const drawWidth = Math.max(1, Math.round(image.naturalWidth * scale));
+      const drawHeight = Math.max(1, Math.round(image.naturalHeight * scale));
+      const drawX = Math.round((size - drawWidth) / 2);
+      const drawY = Math.round((size - drawHeight) / 2);
+      context.clearRect(0, 0, size, size);
+      context.drawImage(image, drawX, drawY, drawWidth, drawHeight);
+
+      const imageData = context.getImageData(0, 0, size, size);
+      const pixels = imageData.data;
+      const cornerSamples = [];
+      const cornerSize = 10;
+      const addCorner = (x0, y0) => {
+        for (let y = y0; y < y0 + cornerSize; y++) {
+          for (let x = x0; x < x0 + cornerSize; x++) {
+            const offset = (y * size + x) * 4;
+            if (pixels[offset + 3] > 190) {
+              cornerSamples.push([pixels[offset], pixels[offset + 1], pixels[offset + 2]]);
+            }
+          }
+        }
+      };
+      addCorner(0, 0);
+      addCorner(size - cornerSize, 0);
+      addCorner(0, size - cornerSize);
+      addCorner(size - cornerSize, size - cornerSize);
+
+      let background = null;
+      if (cornerSamples.length >= 120) {
+        const median = channel => {
+          const values = cornerSamples.map(sample => sample[channel]).sort((a, b) => a - b);
+          return values[Math.floor(values.length / 2)];
+        };
+        background = [median(0), median(1), median(2)];
+        let totalDistance = 0;
+        cornerSamples.forEach(sample => {
+          const dr = sample[0] - background[0];
+          const dg = sample[1] - background[1];
+          const db = sample[2] - background[2];
+          totalDistance += Math.sqrt(dr * dr + dg * dg + db * db);
+        });
+        const averageDistance = totalDistance / cornerSamples.length;
+        if (averageDistance > 34) background = null;
+      }
+
+      let removedBackdrop = false;
+      if (background) {
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (pixels[i + 3] < 16) continue;
+          const dr = pixels[i] - background[0];
+          const dg = pixels[i + 1] - background[1];
+          const db = pixels[i + 2] - background[2];
+          const distance = Math.sqrt(dr * dr + dg * dg + db * db);
+          if (distance <= 28) {
+            pixels[i + 3] = 0;
+            removedBackdrop = true;
+          } else if (distance < 64) {
+            pixels[i + 3] = Math.round(pixels[i + 3] * ((distance - 28) / 36));
+            removedBackdrop = true;
+          }
+        }
+      }
+
       const buckets = Object.create(null);
       for (let i = 0; i < pixels.length; i += 4) {
-        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], alpha = pixels[i + 3];
+        const alpha = pixels[i + 3];
         if (alpha < 110) continue;
-        const max = Math.max(r, g, b), min = Math.min(r, g, b);
-        if (max < 38 || min > 238 || (max - min) / Math.max(1, max) < 0.22) continue;
-        const qr = Math.round(r / 24) * 24;
-        const qg = Math.round(g / 24) * 24;
-        const qb = Math.round(b / 24) * 24;
-        const key = [qr, qg, qb].join(',');
-        if (!buckets[key]) buckets[key] = { count: 0, r: 0, g: 0, b: 0 };
-        buckets[key].count++;
-        buckets[key].r += r;
-        buckets[key].g += g;
-        buckets[key].b += b;
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        if (max < 42) continue;
+        const saturation = (max - min) / Math.max(1, max);
+        if (saturation < 0.24) continue;
+
+        let hue;
+        if (max === r) hue = 60 * (((g - b) / (max - min)) % 6);
+        else if (max === g) hue = 60 * ((b - r) / (max - min) + 2);
+        else hue = 60 * ((r - g) / (max - min) + 4);
+        if (hue < 0) hue += 360;
+
+        const hueBin = Math.round(hue / 15) % 24;
+        if (!buckets[hueBin]) buckets[hueBin] = { score: 0, r: 0, g: 0, b: 0 };
+        const weight = (0.55 + saturation) * (alpha / 255);
+        buckets[hueBin].score += weight;
+        buckets[hueBin].r += r * weight;
+        buckets[hueBin].g += g * weight;
+        buckets[hueBin].b += b * weight;
       }
+
       let winner = null;
       Object.keys(buckets).forEach(key => {
-        if (!winner || buckets[key].count > winner.count) winner = buckets[key];
+        if (!winner || buckets[key].score > winner.score) winner = buckets[key];
       });
-      if (!winner || winner.count < 3) return;
-      const toHex = value => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, '0');
-      const count = winner.count;
-      const color = '#' + toHex(winner.r / count) + toHex(winner.g / count) + toHex(winner.b / count);
-      if (typeof callback === 'function') callback(color);
+
+      let color = '';
+      if (winner && winner.score > 1.5) {
+        const toHex = value => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, '0');
+        color = '#' +
+          toHex(winner.r / winner.score) +
+          toHex(winner.g / winner.score) +
+          toHex(winner.b / winner.score);
+      }
+
+      /* Re-encode only when a solid icon-mat has actually been removed. */
+      if (removedBackdrop) {
+        context.putImageData(imageData, 0, 0);
+        const cleanedIcon = canvas.toDataURL('image/png');
+        if (image.dataset) image.dataset.homeCenterIconProcessed = '1';
+        image.src = cleanedIcon;
+      } else if (image.dataset) {
+        image.dataset.homeCenterIconProcessed = '1';
+      }
+
+      if (color && typeof callback === 'function') callback(color);
     } catch (_) {
-      /* Cross-origin or unsupported image formats retain the brand fallback. */
+      /* A tainted/cross-origin canvas keeps the original logo and brand fallback. */
     }
   }
 
@@ -944,7 +1036,7 @@
         image.className = 'app-icon-image';
         image.alt = (app.name || 'Application') + ' icon';
         image.addEventListener('load', () => {
-          extractDominantIconColor(image, color => button.style.setProperty('--tile-color', color));
+          processAppIconImage(image, color => button.style.setProperty('--tile-color', color));
         });
         image.addEventListener('error', () => {
           image.remove();
@@ -954,7 +1046,7 @@
         image.src = app.iconSrc;
         button.appendChild(image);
         if (image.complete && image.naturalWidth) {
-          extractDominantIconColor(image, color => button.style.setProperty('--tile-color', color));
+          processAppIconImage(image, color => button.style.setProperty('--tile-color', color));
         }
       } else button.appendChild(fallback);
       const label = document.createElement('span'); label.className = 'app-label'; label.textContent = app.name || ('Shortcut ' + (index + 1));
