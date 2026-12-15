@@ -4,11 +4,12 @@
   const DEFAULTS = {
     city: 'Bucharest', weatherInterval: 30,
     apps: [
-      { name: 'Nuvio', appId: '', symbol: 'N', kind: 'nuvio' },
+      { name: 'Stremio', appId: '', symbol: '◆', kind: 'stremio' },
       { name: 'YouTube', appId: '', symbol: '▶', kind: 'youtube' },
-      { name: 'Prime Video', appId: '', symbol: 'prime', kind: 'prime' },
-      { name: 'Spotify', appId: '', symbol: '◉', kind: 'spotify' },
-      { name: 'Plex', appId: '', symbol: 'P', kind: 'plex' }
+      { name: 'Live Channels', appId: '', symbol: 'LIVE', kind: 'livechannels' },
+      { name: 'Nuvio', appId: '', symbol: 'N', kind: 'nuvio' },
+      { name: 'Homebrew Channel', appId: '', symbol: 'H', kind: 'homebrew' },
+      { name: 'Glasshouse', appId: '', symbol: 'G', kind: 'glasshouse' }
     ],
     textBrightness: 78, iconBrightness: 72, clockBrightness: 72, glassTransparency: 62, dockBlur: 10, glassTint: 'dark', glassGradient: 58,
     pixelShift: false, idleDim: true, screensaverEnabled: false, screensaverDelay: 5, screensaverMode: 'clock',
@@ -615,8 +616,8 @@
   function closeAppLibrary() {
     $('appLibraryOverlay').classList.add('hidden');
     $('appLibraryOverlay').setAttribute('aria-hidden', 'true');
-    const category = categoryTiles()[currentCategoryFocus];
-    if (category) focusAndReveal(category);
+    const tile = tiles()[Math.max(0, Math.min(currentFocus, tiles().length - 1))];
+    if (tile) focusAndReveal(tile);
     resetIdleTimer();
   }
   function closeInputsPicker() {
@@ -850,30 +851,16 @@
   function getShortcutCardColor(name, kind) {
     const value = String(name || '').toLowerCase();
     const kindValue = String(kind || '').toLowerCase();
-    const colors = [
-      [/youtube/, '#E62117'],
-      [/stremio/, '#5546C8'],
-      [/spotify/, '#1DB954'],
-      [/prime|amazon/, '#1687C9'],
-      [/plex/, '#E5A00D'],
-      [/nuvio/, '#56358F'],
-      [/live.?tv|iptv/, '#C72F75'],
-      [/homebrew/, '#E83E8C'],
-      [/glasshouse/, '#315DA8'],
-      [/netflix/, '#E50914'],
-      [/disney/, '#1749B5'],
-      [/hbo|max/, '#6336A8'],
-      [/kodi/, '#168BCB']
-    ];
-    for (const entry of colors) {
-      if (entry[0].test(value) || entry[0].test(kindValue)) return entry[1];
-    }
-    return '';
+    if (/stremio/.test(value + ' ' + kindValue)) return '#000000';
+    if (/youtube/.test(value + ' ' + kindValue)) return '#E62117';
+    if (/live|channel|iptv|livetv/.test(value + ' ' + kindValue)) return '#BFC5CC';
+    if (/nuvio/.test(value + ' ' + kindValue)) return '#000000';
+    if (/homebrew/.test(value + ' ' + kindValue)) return '#E51E88';
+    if (/glasshouse/.test(value + ' ' + kindValue)) return '#000000';
+    if (/^apps$/.test(value)) return '#48A9E8';
+    return '#000000';
   }
 
-  /* Extract the strongest visible brand color from an app's actual icon.
-     Transparent/white/black pixels are ignored so a neutral canvas does not
-     wash out the color of the icon. */
   function extractDominantIconColor(image, callback) {
     try {
       if (!image || !image.complete || !image.naturalWidth || !image.naturalHeight) return;
@@ -916,56 +903,132 @@
   }
 
   function renderApps() {
-    const row = $('appRow'); row.innerHTML = '';
-    settings.apps = settings.apps.slice(0, 6);
-    const count = Math.max(1, settings.apps.length);
-    row.style.setProperty('--app-count', count);
-    settings.apps.forEach((app, index) => {
-      const button = document.createElement('button'); button.className = 'app-tile'; button.type = 'button'; button.dataset.index = String(index);
-      const appKind = safeClass(app.kind || 'custom');
-      button.dataset.kind = appKind;
-      const isYouTube = appKind.toLowerCase() === 'youtube' || String(app.name || '').trim().toLowerCase() === 'youtube';
-      const suppliedCardColor = /^#[0-9a-f]{3,8}$/i.test(String(app.iconColor || '')) ? app.iconColor : '';
-      const brandCardColor = getShortcutCardColor(app.name, appKind);
-      const cardColor = brandCardColor || suppliedCardColor || '#376C86';
-      button.style.setProperty('--tile-color', cardColor);
-      const fallback = document.createElement('span'); fallback.className = 'app-symbol symbol-' + appKind; fallback.textContent = app.symbol === 'prime' ? '' : (app.symbol || '◇');
-      if (app.kind === 'prime') fallback.innerHTML = 'prime<br><small>video</small>';
-      if (app.iconColor && /^#[0-9a-f]{3,8}$/i.test(app.iconColor)) button.style.setProperty('--app-icon-bg', app.iconColor);
-      if (isYouTube) {
-        button.dataset.kind = 'youtube';
-        const brand = document.createElement('span'); brand.className = 'app-brand-youtube'; brand.setAttribute('aria-hidden', 'true');
-        const play = document.createElement('span'); play.className = 'youtube-play'; play.textContent = '▶';
-        const word = document.createElement('span'); word.className = 'youtube-word'; word.textContent = 'YouTube';
+    const row = $('appRow');
+    if (!row) return;
+    row.innerHTML = '';
+
+    const definitions = [
+      { label: 'Stremio', kind: 'stremio', match: /stremio/i, symbol: '◆' },
+      { label: 'YouTube', kind: 'youtube', match: /youtube/i, symbol: '▶' },
+      { label: 'Live Channels', kind: 'livechannels', match: /live|channel|iptv|livetv/i, symbol: 'LIVE' },
+      { label: 'Nuvio', kind: 'nuvio', match: /nuvio/i, symbol: 'N' },
+      { label: 'Homebrew Channel', kind: 'homebrew', match: /homebrew/i, symbol: 'H' },
+      { label: 'Glasshouse', kind: 'glasshouse', match: /glasshouse/i, symbol: 'G' }
+    ];
+    const usedIndexes = new Set();
+    const shortcuts = definitions.map((definition, visualIndex) => {
+      let settingsIndex = settings.apps.findIndex((app, index) =>
+        !usedIndexes.has(index) &&
+        definition.match.test(String(app.name || '') + ' ' + String(app.kind || ''))
+      );
+      if (settingsIndex >= 0) usedIndexes.add(settingsIndex);
+      const app = settingsIndex >= 0
+        ? settings.apps[settingsIndex]
+        : { name: definition.label, appId: '', symbol: definition.symbol, kind: definition.kind };
+      return { definition, app, settingsIndex, visualIndex };
+    });
+
+    row.style.setProperty('--app-count', '7');
+
+    shortcuts.forEach(({ definition, app, settingsIndex, visualIndex }) => {
+      const button = document.createElement('button');
+      button.className = 'app-tile app-tile-' + definition.kind;
+      button.type = 'button';
+      button.dataset.index = String(visualIndex);
+      button.dataset.appIndex = String(settingsIndex);
+      button.dataset.kind = definition.kind;
+      button.style.setProperty('--tile-color', getShortcutCardColor(definition.label, definition.kind));
+      button.setAttribute('aria-label', definition.label === 'Live Channels' ? 'Open Live Channels' : 'Open ' + definition.label);
+
+      if (definition.kind === 'youtube') {
+        const brand = document.createElement('span');
+        brand.className = 'app-brand-youtube';
+        brand.setAttribute('aria-hidden', 'true');
+        const play = document.createElement('span');
+        play.className = 'youtube-play';
+        play.textContent = '▶';
+        const word = document.createElement('span');
+        word.className = 'youtube-word';
+        word.textContent = 'YouTube';
         brand.append(play, word);
+        button.appendChild(brand);
+      } else if (definition.kind === 'livechannels') {
+        const brand = document.createElement('span');
+        brand.className = 'app-brand-livechannels';
+        brand.setAttribute('aria-hidden', 'true');
+        brand.innerHTML = '<svg viewBox="0 0 120 100" focusable="false"><g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M43 19 29 7M77 19 91 7"/><rect x="17" y="22" width="86" height="55" rx="8"/><path d="M43 89h34M60 77v12"/></g><text x="60" y="56" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle" letter-spacing="1">LIVE</text></svg>';
+        button.appendChild(brand);
+      } else if (definition.kind === 'homebrew') {
+        const brand = document.createElement('span');
+        brand.className = 'app-brand-homebrew';
+        brand.setAttribute('aria-hidden', 'true');
+        brand.innerHTML = '<svg viewBox="0 0 100 100" focusable="false"><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 27h48v52a8 8 0 0 1-8 8H31a8 8 0 0 1-8-8z"/><path d="M71 38h7a12 12 0 0 1 0 24h-7"/><path d="M32 17V9M49 17V7M64 17l4-8"/></g><g fill="#fff"><circle cx="37" cy="43" r="4"/><circle cx="54" cy="40" r="4"/><circle cx="44" cy="57" r="4"/><circle cx="61" cy="59" r="4"/><circle cx="35" cy="71" r="3.5"/></g></svg>';
         button.appendChild(brand);
       } else if (app.iconSrc) {
         const image = document.createElement('img');
         image.className = 'app-icon-image';
-        image.alt = (app.name || 'Application') + ' icon';
-        image.addEventListener('load', () => {
-          extractDominantIconColor(image, color => button.style.setProperty('--tile-color', color));
-        });
+        image.alt = definition.label + ' icon';
+        image.src = app.iconSrc;
         image.addEventListener('error', () => {
           image.remove();
-          if (!button.contains(fallback)) button.insertBefore(fallback, button.firstChild);
-        });
-        if (!/^(data:|blob:|file:)/i.test(String(app.iconSrc))) image.crossOrigin = 'anonymous';
-        image.src = app.iconSrc;
+          if (!button.querySelector('.app-symbol')) {
+            const fallback = document.createElement('span');
+            fallback.className = 'app-symbol symbol-' + definition.kind;
+            fallback.textContent = app.symbol || definition.symbol;
+            button.insertBefore(fallback, button.firstChild);
+          }
+        }, { once: true });
         button.appendChild(image);
-        if (image.complete && image.naturalWidth) {
-          extractDominantIconColor(image, color => button.style.setProperty('--tile-color', color));
-        }
-      } else button.appendChild(fallback);
-      const label = document.createElement('span'); label.className = 'app-label'; label.textContent = app.name || ('Shortcut ' + (index + 1));
-      button.appendChild(label); button.setAttribute('aria-label', 'Open ' + (app.name || ('Shortcut ' + (index + 1))));
-      button.addEventListener('click', () => launchApp(index));
-      button.addEventListener('focus', () => setFocus(index));
+      } else {
+        const fallback = document.createElement('span');
+        fallback.className = 'app-symbol symbol-' + definition.kind;
+        fallback.textContent = app.symbol || definition.symbol;
+        button.appendChild(fallback);
+      }
+
+      const label = document.createElement('span');
+      label.className = 'app-label';
+      label.textContent = definition.label;
+      button.appendChild(label);
+
+      button.addEventListener('click', () => {
+        if (settingsIndex >= 0) launchApp(settingsIndex);
+        else toast('Assign ' + definition.label + ' in Settings → Shortcuts first.');
+      });
+      button.addEventListener('focus', () => setFocus(visualIndex));
       button.addEventListener('pointerenter', () => focusTileFromPointer(button));
       button.addEventListener('mouseenter', () => focusTileFromPointer(button));
       row.appendChild(button);
     });
-    setFocus(Math.min(currentFocus, settings.apps.length - 1));
+
+    /* The seventh tile opens the complete list of applications installed on this TV. */
+    const appsButton = document.createElement('button');
+    appsButton.className = 'app-tile app-tile-apps';
+    appsButton.type = 'button';
+    appsButton.dataset.index = '6';
+    appsButton.dataset.action = 'open-apps';
+    appsButton.dataset.kind = 'apps';
+    appsButton.style.setProperty('--tile-color', getShortcutCardColor('Apps', 'apps'));
+    appsButton.setAttribute('aria-label', 'Open all installed apps');
+
+    const appsBrand = document.createElement('span');
+    appsBrand.className = 'app-brand-apps';
+    appsBrand.setAttribute('aria-hidden', 'true');
+    appsBrand.innerHTML = '<svg viewBox="0 0 100 100" focusable="false"><g fill="#fff"><rect x="13" y="13" width="20" height="20" rx="3"/><rect x="40" y="13" width="20" height="20" rx="3"/><rect x="67" y="13" width="20" height="20" rx="3"/><rect x="13" y="40" width="20" height="20" rx="3"/><rect x="40" y="40" width="20" height="20" rx="3"/><rect x="67" y="40" width="20" height="20" rx="3"/><rect x="13" y="67" width="20" height="20" rx="3"/><rect x="40" y="67" width="20" height="20" rx="3"/><rect x="67" y="67" width="20" height="20" rx="3"/></g></svg>';
+    appsButton.appendChild(appsBrand);
+
+    const appsLabel = document.createElement('span');
+    appsLabel.className = 'app-label';
+    appsLabel.textContent = 'Apps';
+    appsButton.appendChild(appsLabel);
+
+    appsButton.addEventListener('click', () => openAppLibrary('apps'));
+    appsButton.addEventListener('focus', () => setFocus(6));
+    appsButton.addEventListener('pointerenter', () => focusTileFromPointer(appsButton));
+    appsButton.addEventListener('mouseenter', () => focusTileFromPointer(appsButton));
+    row.appendChild(appsButton);
+
+    setFocus(Math.min(currentFocus, tiles().length - 1));
   }
   function focusTileFromPointer(tile) {
     const index = Number(tile && tile.dataset ? tile.dataset.index : NaN);
@@ -1881,11 +1944,8 @@
       return true;
     }
     if (direction === 'down') {
-      const firstCategory = categoryTiles()[0];
-      if (firstCategory) {
-        setCategoryFocus(0);
-        focusAndReveal(firstCategory);
-      }
+      const firstTile = tiles()[0];
+      if (firstTile) focusAndReveal(firstTile);
       return true;
     }
     if (direction === 'up') return true;
@@ -2070,50 +2130,38 @@
       return;
     }
 
-    const categoryIndex = active && active.classList && active.classList.contains('category-tile') ? Number(active.dataset.index) : -1;
     const tileIndex = active && active.classList && active.classList.contains('app-tile') ? Number(active.dataset.index) : -1;
     if (direction) {
-      if (categoryIndex >= 0) {
+      if (tileIndex >= 0) {
         event.preventDefault();
         if (direction === 'left' || direction === 'right') {
-          const next = (categoryIndex + (direction === 'right' ? 1 : categoryTiles().length - 1)) % Math.max(1, categoryTiles().length);
-          focusAndReveal(categoryTiles()[next]); return;
-        }
-        if (direction === 'down') {
-          const next = Math.min(categoryIndex, tiles().length - 1);
-          if (tiles()[next]) { focusAndReveal(tiles()[next]); }
-          return;
-        }
-        if (direction === 'up') { focusAndReveal($('weatherDisplay')); return; }
-      }
-      if (tileIndex >= 0) {
-        if (direction === 'left' || direction === 'right') {
-          event.preventDefault();
           const next = (tileIndex + (direction === 'right' ? 1 : tiles().length - 1)) % Math.max(1, tiles().length);
-          focusAndReveal(tiles()[next]); return;
+          focusAndReveal(tiles()[next]);
+          return;
         }
         if (direction === 'up') {
-          event.preventDefault();
-          const next = Math.min(tileIndex, categoryTiles().length - 1);
-          if (categoryTiles()[next]) { focusAndReveal(categoryTiles()[next]); }
+          focusAndReveal($('weatherDisplay'));
           return;
         }
+        return;
       }
-      if (!active || !(active.classList && (active.classList.contains('app-tile') || active.classList.contains('category-tile'))) && !['weatherDisplay','settingsButton','inputsButton'].includes(active.id)) {
-        event.preventDefault(); if (categoryTiles()[0]) { focusAndReveal(categoryTiles()[0]); }
+      if (!active || !(active.classList && active.classList.contains('app-tile')) &&
+          !['weatherDisplay','settingsButton','inputsButton','networkDisplay'].includes(active.id)) {
+        event.preventDefault();
+        if (tiles()[0]) focusAndReveal(tiles()[0]);
         return;
       }
     }
     if (isConfirm) {
       if (active && ['weatherDisplay','settingsButton','inputsButton'].includes(active.id)) { event.preventDefault(); active.click(); return; }
       if (active && active.id === 'networkDisplay') { event.preventDefault(); toast('Network: ' + ($('networkName').textContent || 'Status unavailable')); return; }
-      if (active && active.classList && active.classList.contains('category-tile')) { event.preventDefault(); active.click(); return; }
-      if (active && active.classList && active.classList.contains('app-tile')) { event.preventDefault(); launchApp(Number(active.dataset.index)); return; }
-      event.preventDefault(); if (tiles()[currentFocus]) launchApp(currentFocus);
+      if (active && active.classList && active.classList.contains('app-tile')) { event.preventDefault(); active.click(); return; }
+      event.preventDefault();
+      if (tiles()[currentFocus]) tiles()[currentFocus].click();
     }
   }
   function init() {
-    renderCategories(); renderApps(); applyVisualSettings(); enhanceAllTvSelects(); bindSettings();
+    renderApps(); applyVisualSettings(); enhanceAllTvSelects(); bindSettings();
     const settingsContent = $('settingsContent');
     settingsContent.addEventListener('focusin', event => {
       const focusedElement = event.target;
