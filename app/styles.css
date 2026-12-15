@@ -1935,3 +1935,212 @@ body.glass-light .dock-glass .app-tile.focused {
     font-size: clamp(19px, 1.22vw, 24px) !important;
   }
 }
+
+/* LG Home Center 1.1.17 — single row with the seven requested shortcuts */
+:root {
+  --dock-tile-height: clamp(132px, 14.5vh, 156px) !important;
+}
+.dock-zone {
+  width: min(88vw, 1560px) !important;
+  bottom: 8.2vh !important;
+}
+.dock-glass {
+  padding: clamp(42px, 2.2vw, 48px) clamp(10px, .85vw, 16px) clamp(10px, .85vw, 16px) !important;
+  overflow: visible !important;
+}
+.dock-glass .app-row {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: clamp(9px, .78vw, 15px) !important;
+  align-items: stretch !important;
+}
+.dock-glass .category-row,
+.dock-glass .dock-row-divider {
+  display: none !important;
+}
+
+/* Same slim metallic frame, but the card face is now the exact requested color. */
+.dock-glass .app-tile {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  height: var(--dock-tile-height) !important;
+  min-height: var(--dock-tile-height) !important;
+  max-height: var(--dock-tile-height) !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  isolation: isolate !important;
+  transform: translateZ(0);
+}
+.dock-glass .app-tile::before {
+  inset: 0 !important;
+  border: 1.1px solid rgba(255,255,255,.82) !important;
+  border-radius: clamp(10px, .78vw, 15px) !important;
+  background: linear-gradient(145deg,
+    #f6f7f8 0%,
+    #adb4ba 12%,
+    #edf0f2 26%,
+    #858d94 41%,
+    #e8ebed 58%,
+    #9aa2a8 75%,
+    #f2f4f5 100%) !important;
+  box-shadow:
+    0 3px 7px rgba(0,0,0,.42),
+    inset 0 1px 1px rgba(255,255,255,.90),
+    inset 0 -1px 2px rgba(0,0,0,.18) !important;
+}
+.dock-glass .app-tile::after {
+  inset: 2.2% !important;
+  border: 1px solid rgba(20,25,30,.82) !important;
+  border-radius: clamp(7px, .56vw, 11px) !important;
+  background: var(--tile-color, #000000) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.13),
+    inset 0 -2px 4px rgba(0,0,0,.13) !important;
+}
+
+/* Existing Stremio, Nuvio and Glasshouse artwork is kept intact and moderately enlarged. */
+.dock-glass .app-tile .app-icon-image {
+  position: absolute !important;
+  z-index: 1 !important;
+  top: 17% !important;
+  left: 17% !important;
+  width: 66% !important;
+  height: 66% !important;
+  max-width: 66% !important;
+  max-height: 66% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  transform: none !important;
+  filter: none !important;
+}
+.dock-glass .app-tile .app-symbol {
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 17% !important;
+  width: 66% !important;
+  height: 66% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fff !important;
+  font-size: clamp(42px, 3.0vw, 58px) !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+/* Brand-specific cards: OLED black for Stremio, Nuvio and Glasshouse. */
+.dock-glass .app-tile-stremio::after,
+.dock-glass .app-tile-nuvio::after,
+.dock-glass .app-tile-glasshouse::after {
+  background: #000000 !important;
+}
+
+/* YouTube red card, white play mark and white wordmark. */
+.dock-glass .app-tile-youtube::after { background: #E62117 !important; }
+.dock-glass .app-brand-youtube {
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 17% 7% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: clamp(5px, .42vw, 9px) !important;
+  width: 86% !important;
+  height: 66% !important;
+  white-space: nowrap !important;
+}
+.dock-glass .app-brand-youtube .youtube-play {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: clamp(30px, 2.35vw, 45px) !important;
+  height: clamp(24px, 1.9vw, 36px) !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: #E62117 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(17px, 1.35vw, 26px) !important;
+  line-height: 1 !important;
+}
+.dock-glass .app-brand-youtube .youtube-word {
+  color: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(19px, 1.48vw, 28px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.06em !important;
+  line-height: 1 !important;
+}
+
+/* Live Channels: light grey card with a white TV/LIVE pictogram. */
+.dock-glass .app-tile-livechannels::after { background: #BFC5CC !important; }
+.dock-glass .app-brand-livechannels,
+.dock-glass .app-brand-homebrew,
+.dock-glass .app-brand-apps {
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 15% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 70% !important;
+  height: 70% !important;
+  margin: auto !important;
+}
+.dock-glass .app-brand-livechannels svg,
+.dock-glass .app-brand-homebrew svg,
+.dock-glass .app-brand-apps svg {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: visible;
+}
+.dock-glass .app-tile-livechannels .app-label { color: #fff !important; }
+
+/* Homebrew: pink face matching the existing icon's magenta tone; white mug pictogram. */
+.dock-glass .app-tile-homebrew::after { background: #E51E88 !important; }
+.dock-glass .app-brand-homebrew { inset: 15% !important; width: 68% !important; height: 68% !important; }
+
+/* Apps: sky-blue face and a white 3x3 grid; opens all installed TV applications. */
+.dock-glass .app-tile-apps::after { background: #48A9E8 !important; }
+.dock-glass .app-brand-apps { inset: 19% !important; width: 62% !important; height: 62% !important; }
+
+/* The selected tile keeps its existing title above the card; other labels stay hidden. */
+.dock-glass .app-tile:hover,
+.dock-glass .app-tile:focus,
+.dock-glass .app-tile.focused {
+  z-index: 8 !important;
+  transform: translateY(-2px) scale(1.025) !important;
+  outline: 1.5px solid rgba(255,255,255,.94) !important;
+  outline-offset: 3px !important;
+  filter: none !important;
+}
+.dock-glass .app-tile .app-label {
+  top: -36px !important;
+  font-size: clamp(20px, 1.22vw, 25px) !important;
+  font-weight: 700 !important;
+}
+.dock-hint {
+  font-size: 11px !important;
+  letter-spacing: .08em !important;
+}
+@media (max-height: 850px) {
+  :root { --dock-tile-height: clamp(122px, 13.8vh, 140px) !important; }
+  .dock-zone { bottom: 7.5vh !important; }
+  .dock-glass .app-tile .app-label { font-size: clamp(18px, 1.1vw, 22px) !important; }
+}
+
+/* Homebrew face matches the magenta field in the current Homebrew icon. */
+.dock-glass .app-tile-homebrew::after { background: #D01080 !important; }
+
+/* The single-row dock is intentionally icon-only; remote hints are not part of the dock. */
+.dock-hint { display: none !important; }
