@@ -858,16 +858,61 @@
       [/plex/, '#E5A00D'],
       [/nuvio/, '#56358F'],
       [/live.?tv|iptv/, '#C72F75'],
-      [/homebrew/, '#8F3D91'],
-      [/glasshouse/, '#31566E'],
+      [/homebrew/, '#E83E8C'],
+      [/glasshouse/, '#315DA8'],
       [/netflix/, '#E50914'],
       [/disney/, '#1749B5'],
       [/hbo|max/, '#6336A8'],
       [/kodi/, '#168BCB']
     ];
-    for (const entry of colors) if (entry[0].test(value) || entry[0].test(kindValue)) return entry[1];
-    if (kindValue === 'custom') return '#376C86';
-    return '#376C86';
+    for (const entry of colors) {
+      if (entry[0].test(value) || entry[0].test(kindValue)) return entry[1];
+    }
+    return '';
+  }
+
+  /* Extract the strongest visible brand color from an app's actual icon.
+     Transparent/white/black pixels are ignored so a neutral canvas does not
+     wash out the color of the icon. */
+  function extractDominantIconColor(image, callback) {
+    try {
+      if (!image || !image.complete || !image.naturalWidth || !image.naturalHeight) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = 32;
+      canvas.height = 32;
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      if (!context) return;
+      context.clearRect(0, 0, 32, 32);
+      context.drawImage(image, 0, 0, 32, 32);
+      const pixels = context.getImageData(0, 0, 32, 32).data;
+      const buckets = Object.create(null);
+      for (let i = 0; i < pixels.length; i += 4) {
+        const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], alpha = pixels[i + 3];
+        if (alpha < 110) continue;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        if (max < 38 || min > 238 || (max - min) / Math.max(1, max) < 0.22) continue;
+        const qr = Math.round(r / 24) * 24;
+        const qg = Math.round(g / 24) * 24;
+        const qb = Math.round(b / 24) * 24;
+        const key = [qr, qg, qb].join(',');
+        if (!buckets[key]) buckets[key] = { count: 0, r: 0, g: 0, b: 0 };
+        buckets[key].count++;
+        buckets[key].r += r;
+        buckets[key].g += g;
+        buckets[key].b += b;
+      }
+      let winner = null;
+      Object.keys(buckets).forEach(key => {
+        if (!winner || buckets[key].count > winner.count) winner = buckets[key];
+      });
+      if (!winner || winner.count < 3) return;
+      const toHex = value => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, '0');
+      const count = winner.count;
+      const color = '#' + toHex(winner.r / count) + toHex(winner.g / count) + toHex(winner.b / count);
+      if (typeof callback === 'function') callback(color);
+    } catch (_) {
+      /* Cross-origin or unsupported image formats retain the brand fallback. */
+    }
   }
 
   function renderApps() {
@@ -881,7 +926,8 @@
       button.dataset.kind = appKind;
       const isYouTube = appKind.toLowerCase() === 'youtube' || String(app.name || '').trim().toLowerCase() === 'youtube';
       const suppliedCardColor = /^#[0-9a-f]{3,8}$/i.test(String(app.iconColor || '')) ? app.iconColor : '';
-      const cardColor = suppliedCardColor || getShortcutCardColor(app.name, appKind);
+      const brandCardColor = getShortcutCardColor(app.name, appKind);
+      const cardColor = brandCardColor || suppliedCardColor || '#376C86';
       button.style.setProperty('--tile-color', cardColor);
       const fallback = document.createElement('span'); fallback.className = 'app-symbol symbol-' + appKind; fallback.textContent = app.symbol === 'prime' ? '' : (app.symbol || '◇');
       if (app.kind === 'prime') fallback.innerHTML = 'prime<br><small>video</small>';
@@ -894,9 +940,22 @@
         brand.append(play, word);
         button.appendChild(brand);
       } else if (app.iconSrc) {
-        const image = document.createElement('img'); image.className = 'app-icon-image'; image.alt = (app.name || 'Application') + ' icon'; image.src = app.iconSrc;
-        image.addEventListener('error', () => { image.remove(); if (!button.contains(fallback)) button.insertBefore(fallback, button.firstChild); });
+        const image = document.createElement('img');
+        image.className = 'app-icon-image';
+        image.alt = (app.name || 'Application') + ' icon';
+        image.addEventListener('load', () => {
+          extractDominantIconColor(image, color => button.style.setProperty('--tile-color', color));
+        });
+        image.addEventListener('error', () => {
+          image.remove();
+          if (!button.contains(fallback)) button.insertBefore(fallback, button.firstChild);
+        });
+        if (!/^(data:|blob:|file:)/i.test(String(app.iconSrc))) image.crossOrigin = 'anonymous';
+        image.src = app.iconSrc;
         button.appendChild(image);
+        if (image.complete && image.naturalWidth) {
+          extractDominantIconColor(image, color => button.style.setProperty('--tile-color', color));
+        }
       } else button.appendChild(fallback);
       const label = document.createElement('span'); label.className = 'app-label'; label.textContent = app.name || ('Shortcut ' + (index + 1));
       button.appendChild(label); button.setAttribute('aria-label', 'Open ' + (app.name || ('Shortcut ' + (index + 1))));

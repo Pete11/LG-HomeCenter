@@ -1880,3 +1880,58 @@ body.glass-light .dock-glass .app-tile.focused {
   .dock-glass .category-tile .category-label,
   .dock-glass .app-tile .app-label { font-size: clamp(13px, .84vw, 17px) !important; }
 }
+
+/* LG Home Center 1.1.16 — slimmer chrome bezel, stronger icon colors, larger focus labels */
+.dock-glass .category-tile::before,
+.dock-glass .app-tile::before {
+  border-width: 1px !important;
+  border-radius: clamp(10px, .78vw, 15px) !important;
+  background: linear-gradient(145deg,
+    #f6f7f8 0%,
+    #aeb4b9 10%,
+    #eef0f2 24%,
+    #8e969c 39%,
+    #e8ebed 55%,
+    #a1a8ad 72%,
+    #f2f4f5 88%,
+    #9aa1a6 100%) !important;
+  box-shadow:
+    0 3px 7px rgba(0,0,0,.48),
+    inset 0 1px 1px rgba(255,255,255,.92),
+    inset 0 -1px 2px rgba(0,0,0,.24) !important;
+}
+.dock-glass .category-tile::after,
+.dock-glass .app-tile::after {
+  inset: 3.2% !important;
+  border: 1.5px solid rgba(30,35,40,.92) !important;
+  border-radius: clamp(7px, .58vw, 11px) !important;
+  background:
+    linear-gradient(145deg,
+      rgba(255,255,255,.11) 0%,
+      rgba(255,255,255,.025) 38%,
+      rgba(0,0,0,.045) 72%,
+      rgba(0,0,0,.085) 100%),
+    var(--tile-color, #376c86) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.28),
+    inset 0 -2px 4px rgba(0,0,0,.14) !important;
+}
+.dock-glass .category-tile .category-label,
+.dock-glass .app-tile .app-label {
+  top: -36px !important;
+  height: 30px !important;
+  line-height: 30px !important;
+  font-size: clamp(21px, 1.35vw, 27px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-shadow: 0 2px 8px rgba(0,0,0,.98), 0 0 3px rgba(0,0,0,.9) !important;
+}
+@media (max-height:850px) {
+  .dock-glass .category-tile .category-label,
+  .dock-glass .app-tile .app-label {
+    top: -34px !important;
+    height: 28px !important;
+    line-height: 28px !important;
+    font-size: clamp(19px, 1.22vw, 24px) !important;
+  }
+}
