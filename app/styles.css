@@ -817,3 +817,206 @@ body.glass-light .dock-glass .app-tile.focused {
 .settings-page[data-page="power"] {
   display: none !important;
 }
+
+
+/* LG Home Center 1.1.13 — glossy, beveled app cards inspired by the supplied reference */
+.dock-glass .category-tile,
+.dock-glass .app-tile {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0 !important;
+  padding: 3px 6px 0 !important;
+  overflow: visible !important;
+  color: #fff;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: translateZ(0);
+  transition: transform 190ms cubic-bezier(.22,.61,.36,1) !important;
+}
+
+/* Outer silver bevel and dark inner rim */
+.dock-glass .category-tile::before,
+.dock-glass .app-tile::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  left: 4%;
+  right: 4%;
+  top: 35%;
+  bottom: 3%;
+  border: 2px solid rgba(255,255,255,.92);
+  border-radius: clamp(12px, 1.05vw, 19px);
+  background: linear-gradient(145deg,
+    #ffffff 0%,
+    #a4a6a8 9%,
+    #f7f7f7 18%,
+    #777a7d 31%,
+    #e8e8e8 43%,
+    #626466 100%);
+  box-shadow:
+    0 5px 10px rgba(0,0,0,.62),
+    inset 0 1px 2px rgba(255,255,255,.96),
+    inset 0 -3px 4px rgba(0,0,0,.34);
+}
+.dock-glass .category-tile::after,
+.dock-glass .app-tile::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  left: 7.5%;
+  right: 7.5%;
+  top: 40%;
+  bottom: 8%;
+  border: 3px solid #45484b;
+  border-radius: clamp(9px, .82vw, 15px);
+  background: linear-gradient(180deg, #ffffff 0%, #f7f7f7 58%, #c1c3c5 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.98),
+    inset 0 -3px 6px rgba(0,0,0,.23);
+}
+
+/* The app/category name sits above the raised logo plate */
+.dock-glass .category-tile .category-label,
+.dock-glass .app-tile .app-label {
+  order: -1;
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: 0 0 31%;
+  width: 100%;
+  max-width: 98%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0 3px;
+  overflow: hidden;
+  color: rgba(255,255,255,var(--text-brightness)) !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(15px, .98vw, 20px) !important;
+  font-weight: 300 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -.025em !important;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-text-stroke: 0 transparent !important;
+  text-shadow: 0 1px 7px rgba(0,0,0,.78) !important;
+}
+
+/* Keep each logo inside the glossy white/silver plate */
+.dock-glass .category-tile .category-symbol,
+.dock-glass .app-tile .app-symbol,
+.dock-glass .app-tile .app-icon-image {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 58%;
+  width: 82%;
+  max-width: 82%;
+  min-width: 0;
+  height: 58%;
+  min-height: 0;
+  max-height: 58%;
+  margin: 0;
+  object-fit: contain;
+}
+.dock-glass .category-tile .category-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #202124;
+  font-size: clamp(25px, 2.0vw, 39px);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: none;
+}
+.dock-glass .app-tile .app-icon-image {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent !important;
+  filter: brightness(var(--icon-brightness));
+}
+.dock-glass .app-tile .app-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #202124;
+  font-size: clamp(27px, 2.0vw, 39px);
+  line-height: 1;
+  filter: brightness(var(--icon-brightness));
+  text-shadow: none;
+}
+.dock-glass .app-tile .symbol-nuvio {
+  width: 58%;
+  height: 58%;
+  border: 3px solid #34383c;
+  border-radius: 12px;
+  color: #202124;
+}
+.dock-glass .app-tile .symbol-youtube {
+  display: flex;
+  width: 88%;
+  min-width: 0;
+  justify-content: center;
+  gap: clamp(5px, .42vw, 9px);
+  font-size: 0 !important;
+}
+.dock-glass .app-tile .symbol-youtube::before {
+  content: "▶";
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: clamp(32px, 2.8vw, 53px);
+  height: clamp(23px, 2.0vw, 38px);
+  border-radius: 9px;
+  background: #e62117;
+  color: #fff;
+  font-size: clamp(17px, 1.4vw, 27px);
+  line-height: 1;
+}
+.dock-glass .app-tile .symbol-youtube::after {
+  content: "YouTube";
+  color: #151515;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(17px, 1.35vw, 26px);
+  font-weight: 700;
+  letter-spacing: -.055em;
+  line-height: 1;
+}
+.dock-glass .app-tile .symbol-prime { color: #151515; }
+.dock-glass .app-tile .symbol-prime small { color: #151515; }
+.dock-glass .app-tile .symbol-spotify { color: #159447; }
+.dock-glass .app-tile .symbol-plex { color: #d88917; }
+.dock-glass .category-tile .category-subtitle { display: none !important; }
+
+/* Focus remains immediate and does not animate expensive shadows or filters. */
+.dock-glass .category-tile:hover,
+.dock-glass .category-tile:focus,
+.dock-glass .category-tile.focused,
+.dock-glass .app-tile:hover,
+.dock-glass .app-tile:focus,
+.dock-glass .app-tile.focused {
+  z-index: 4;
+  transform: translateY(-3px) scale(1.025);
+  outline: 2px solid rgba(255,255,255,.82) !important;
+  outline-offset: 3px;
+  border: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+@media (max-height: 850px) {
+  .dock-glass .category-tile .category-label,
+  .dock-glass .app-tile .app-label {
+    font-size: clamp(14px, .9vw, 18px) !important;
+  }
+}
