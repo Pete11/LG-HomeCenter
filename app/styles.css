@@ -1627,3 +1627,256 @@ body.glass-light .dock-glass .app-tile.focused {
 .dock-glass .category-tile.cat-live {
   background:transparent !important;
 }
+
+/* LG Home Center 1.1.15 — taller full-color cards; labels appear only on focus */
+:root {
+  --dock-tile-height: clamp(116px, 11.7vh, 134px) !important;
+}
+
+/* Add a little clear space at the top so the selected title can appear above its card. */
+.dock-glass {
+  padding-top: clamp(31px, 1.8vw, 36px) !important;
+}
+.category-row,
+.app-row {
+  gap: clamp(8px, .75vw, 14px) !important;
+}
+
+/* Keep every tile rectangular, tall, and on the same metallic frame template. */
+.dock-glass .category-tile,
+.dock-glass .app-tile {
+  position: relative !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: var(--dock-tile-height) !important;
+  min-height: var(--dock-tile-height) !important;
+  max-height: var(--dock-tile-height) !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  isolation: isolate !important;
+}
+
+/* Silver outer bevel across the full card. */
+.dock-glass .category-tile::before,
+.dock-glass .app-tile::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  inset: 0;
+  border: 2px solid rgba(255,255,255,.97);
+  border-radius: clamp(11px, .88vw, 17px);
+  background: linear-gradient(145deg,
+    #ffffff 0%,
+    #9da3a8 7%,
+    #f6f7f8 16%,
+    #777e84 29%,
+    #f4f5f6 43%,
+    #71777d 58%,
+    #eceff1 74%,
+    #8c9399 100%);
+  box-shadow:
+    0 5px 12px rgba(0,0,0,.58),
+    0 1px 2px rgba(255,255,255,.56),
+    inset 0 1px 2px rgba(255,255,255,.98),
+    inset 0 -3px 5px rgba(0,0,0,.35);
+}
+
+/* Dark inner rim with the actual application/category color instead of white. */
+.dock-glass .category-tile::after,
+.dock-glass .app-tile::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 5%;
+  border: 3px solid #30363b;
+  border-radius: clamp(8px, .68vw, 13px);
+  background:
+    linear-gradient(145deg,
+      rgba(255,255,255,.30) 0%,
+      rgba(255,255,255,.10) 34%,
+      rgba(0,0,0,.08) 67%,
+      rgba(0,0,0,.22) 100%),
+    var(--tile-color, #376c86);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.56),
+    inset 0 -4px 8px rgba(0,0,0,.25);
+}
+
+/* Labels are completely hidden until the tile receives Magic Remote focus. */
+.dock-glass .category-tile .category-label,
+.dock-glass .app-tile .app-label {
+  position: absolute !important;
+  z-index: 5 !important;
+  top: -27px !important;
+  left: -4% !important;
+  right: -4% !important;
+  display: block !important;
+  width: 108% !important;
+  max-width: 108% !important;
+  height: 23px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 2px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transform: translateY(3px);
+  color: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(14px, .92vw, 19px) !important;
+  font-weight: 500 !important;
+  line-height: 23px !important;
+  letter-spacing: -.01em !important;
+  text-align: center !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 0 1px 7px rgba(0,0,0,.95) !important;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 120ms ease !important;
+}
+.dock-glass .category-tile.focused .category-label,
+.dock-glass .category-tile:focus .category-label,
+.dock-glass .app-tile.focused .app-label,
+.dock-glass .app-tile:focus .app-label {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: translateY(0);
+}
+
+/* Category pictograms fill the colored face instead of sitting above it. */
+.dock-glass .category-tile .category-symbol {
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 8% !important;
+  width: 84% !important;
+  height: 84% !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  color: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(46px, 3.8vw, 72px) !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-shadow: 0 2px 6px rgba(0,0,0,.20) !important;
+}
+.dock-glass .category-tile.cat-live .category-symbol {
+  font-size: clamp(28px, 2.2vw, 43px) !important;
+  letter-spacing: .04em !important;
+}
+
+/* App icons enlarge to use almost all of the colored inner face. */
+.dock-glass .app-tile .app-icon-image,
+.dock-glass .app-tile .app-symbol {
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 8% !important;
+  width: 84% !important;
+  height: 84% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 84% !important;
+  max-height: 84% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  object-fit: contain !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  filter: brightness(var(--icon-brightness));
+  transform: none !important;
+}
+.dock-glass .app-tile .app-symbol {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(48px, 3.7vw, 70px) !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  text-shadow: 0 2px 6px rgba(0,0,0,.20) !important;
+}
+.dock-glass .app-tile .symbol-nuvio {
+  width: 68% !important;
+  height: 68% !important;
+  inset: 16% !important;
+  margin: auto !important;
+  border: 4px solid rgba(255,255,255,.96) !important;
+  border-radius: 17px !important;
+  color: #fff !important;
+}
+.dock-glass .app-tile .symbol-prime {
+  font-size: clamp(36px, 2.8vw, 54px) !important;
+  color: #fff !important;
+}
+.dock-glass .app-tile .symbol-prime small { color: #fff !important; }
+.dock-glass .app-tile .symbol-spotify { color: #fff !important; }
+.dock-glass .app-tile .symbol-plex { color: #fff !important; }
+
+/* YouTube's own mark fills the same inner face and remains part of its pictogram. */
+.dock-glass .app-tile .app-brand-youtube {
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 8% !important;
+  width: 84% !important;
+  height: 84% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: clamp(7px, .58vw, 12px) !important;
+  white-space: nowrap !important;
+}
+.dock-glass .app-tile .app-brand-youtube .youtube-play {
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: clamp(36px, 3.0vw, 57px) !important;
+  height: clamp(27px, 2.2vw, 42px) !important;
+  border-radius: 9px !important;
+  background: #e62117 !important;
+  color: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(19px, 1.65vw, 31px) !important;
+  line-height: 1 !important;
+}
+.dock-glass .app-tile .app-brand-youtube .youtube-word {
+  color: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(25px, 1.95vw, 37px) !important;
+  font-weight: 800 !important;
+  letter-spacing: -.065em !important;
+  line-height: 1 !important;
+}
+.dock-glass .app-tile[data-kind="youtube"] .app-icon-image,
+.dock-glass .app-tile[data-kind="youtube"] .app-symbol { display: none !important; }
+
+/* Selected card gets a clean bright focus edge without reintroducing expensive shadow animations. */
+.dock-glass .category-tile:hover,
+.dock-glass .category-tile:focus,
+.dock-glass .category-tile.focused,
+.dock-glass .app-tile:hover,
+.dock-glass .app-tile:focus,
+.dock-glass .app-tile.focused {
+  z-index: 6 !important;
+  transform: translateY(-2px) scale(1.025) !important;
+  outline: 2px solid rgba(255,255,255,.96) !important;
+  outline-offset: 3px !important;
+  filter: none !important;
+}
+@media (max-height: 850px) {
+  :root { --dock-tile-height: clamp(108px, 11.2vh, 120px) !important; }
+  .dock-glass .category-tile .category-label,
+  .dock-glass .app-tile .app-label { font-size: clamp(13px, .84vw, 17px) !important; }
+}
