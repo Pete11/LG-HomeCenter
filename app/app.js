@@ -503,11 +503,11 @@
     }
   }
   const HOME_CATEGORIES = [
-    { id: 'apps', title: 'Apps', symbol: '▦', color: 'cat-apps', description: 'All installed apps' },
-    { id: 'streaming', title: 'Streaming', symbol: '▶', color: 'cat-streaming', description: 'Streaming services' },
-    { id: 'media', title: 'Media', symbol: '▣', color: 'cat-media', description: 'Media and players' },
-    { id: 'movies', title: 'Movies', symbol: '✦', color: 'cat-movies', description: 'Movie and cinema apps' },
-    { id: 'live', title: 'Live TV', symbol: 'LIVE', color: 'cat-live', description: 'Live TV and channels' }
+    { id: 'apps', title: 'Apps', symbol: '▦', color: 'cat-apps', cardColor: '#278A62', description: 'All installed apps' },
+    { id: 'streaming', title: 'Streaming', symbol: '▶', color: 'cat-streaming', cardColor: '#3657A6', description: 'Streaming services' },
+    { id: 'media', title: 'Media', symbol: '▣', color: 'cat-media', cardColor: '#287E91', description: 'Media and players' },
+    { id: 'movies', title: 'Movies', symbol: '✦', color: 'cat-movies', cardColor: '#A56B32', description: 'Movie and cinema apps' },
+    { id: 'live', title: 'Live TV', symbol: 'LIVE', color: 'cat-live', cardColor: '#C72F53', description: 'Live TV and channels' }
   ];
   const LIBRARY_FILTERS = {
     apps: null,
@@ -538,6 +538,7 @@
       button.className = 'category-tile ' + category.color;
       button.dataset.index = String(index);
       button.dataset.category = category.id;
+      button.style.setProperty('--tile-color', category.cardColor);
       button.setAttribute('aria-label', category.title + ' category');
       const icon = document.createElement('span'); icon.className = 'category-symbol'; icon.textContent = category.symbol;
       const label = document.createElement('span'); label.className = 'category-label'; label.textContent = category.title;
@@ -846,6 +847,29 @@
     startWallpaperSlideshow();
   }
 
+  function getShortcutCardColor(name, kind) {
+    const value = String(name || '').toLowerCase();
+    const kindValue = String(kind || '').toLowerCase();
+    const colors = [
+      [/youtube/, '#E62117'],
+      [/stremio/, '#5546C8'],
+      [/spotify/, '#1DB954'],
+      [/prime|amazon/, '#1687C9'],
+      [/plex/, '#E5A00D'],
+      [/nuvio/, '#56358F'],
+      [/live.?tv|iptv/, '#C72F75'],
+      [/homebrew/, '#8F3D91'],
+      [/glasshouse/, '#31566E'],
+      [/netflix/, '#E50914'],
+      [/disney/, '#1749B5'],
+      [/hbo|max/, '#6336A8'],
+      [/kodi/, '#168BCB']
+    ];
+    for (const entry of colors) if (entry[0].test(value) || entry[0].test(kindValue)) return entry[1];
+    if (kindValue === 'custom') return '#376C86';
+    return '#376C86';
+  }
+
   function renderApps() {
     const row = $('appRow'); row.innerHTML = '';
     settings.apps = settings.apps.slice(0, 6);
@@ -855,7 +879,10 @@
       const button = document.createElement('button'); button.className = 'app-tile'; button.type = 'button'; button.dataset.index = String(index);
       const appKind = safeClass(app.kind || 'custom');
       button.dataset.kind = appKind;
-      const isYouTube = appKind === 'youtube' || String(app.name || '').trim().toLowerCase() === 'youtube';
+      const isYouTube = appKind.toLowerCase() === 'youtube' || String(app.name || '').trim().toLowerCase() === 'youtube';
+      const suppliedCardColor = /^#[0-9a-f]{3,8}$/i.test(String(app.iconColor || '')) ? app.iconColor : '';
+      const cardColor = suppliedCardColor || getShortcutCardColor(app.name, appKind);
+      button.style.setProperty('--tile-color', cardColor);
       const fallback = document.createElement('span'); fallback.className = 'app-symbol symbol-' + appKind; fallback.textContent = app.symbol === 'prime' ? '' : (app.symbol || '◇');
       if (app.kind === 'prime') fallback.innerHTML = 'prime<br><small>video</small>';
       if (app.iconColor && /^#[0-9a-f]{3,8}$/i.test(app.iconColor)) button.style.setProperty('--app-icon-bg', app.iconColor);
