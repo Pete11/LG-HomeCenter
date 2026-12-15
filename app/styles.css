@@ -1935,3 +1935,23 @@ body.glass-light .dock-glass .app-tile.focused {
     font-size: clamp(19px, 1.22vw, 24px) !important;
   }
 }
+
+/* LG Home Center 1.1.17 — match each card to the logo foreground, not its square bitmap background. */
+.dock-glass .category-tile::after,
+.dock-glass .app-tile::after {
+  background:
+    linear-gradient(145deg,
+      rgba(255,255,255,.035) 0%,
+      rgba(255,255,255,.012) 42%,
+      rgba(0,0,0,.025) 72%,
+      rgba(0,0,0,.07) 100%),
+    var(--tile-color, #376c86) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.16),
+    inset 0 -2px 4px rgba(0,0,0,.10) !important;
+}
+.dock-glass .app-tile .app-icon-image {
+  background: transparent !important;
+  object-fit: contain !important;
+  mix-blend-mode: normal !important;
+}
