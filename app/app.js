@@ -912,7 +912,7 @@
       { label: 'YouTube', kind: 'youtube', match: /youtube/i, symbol: '▶' },
       { label: 'Live Channels', kind: 'livechannels', match: /live|channel|iptv|livetv/i, symbol: 'LIVE' },
       { label: 'Nuvio', kind: 'nuvio', match: /nuvio/i, symbol: 'N' },
-      { label: 'Homebrew Channel', kind: 'homebrew', match: /homebrew/i, symbol: 'H' },
+      { label: 'Homebrew', kind: 'homebrew', match: /homebrew/i, symbol: 'H' },
       { label: 'Glasshouse', kind: 'glasshouse', match: /glasshouse/i, symbol: 'G' }
     ];
     const usedIndexes = new Set();
@@ -2217,7 +2217,7 @@
       }
     })();
     startWallpaperSlideshow();
-    if (categoryTiles()[0]) categoryTiles()[0].focus();
+    if (tiles()[0]) tiles()[0].focus();
   }
   document.addEventListener('DOMContentLoaded', init);
 })();
