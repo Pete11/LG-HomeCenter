@@ -1020,3 +1020,249 @@ body.glass-light .dock-glass .app-tile.focused {
     font-size: clamp(14px, .9vw, 18px) !important;
   }
 }
+
+
+/* LG Home Center 1.1.14 — refine card hierarchy after on-TV review */
+
+/* Category navigation: restore distinct colored tiles instead of duplicating app frames. */
+.dock-glass .category-tile {
+  isolation: auto !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  padding: 8px 7px !important;
+  border: 1px solid rgba(255,255,255,.30) !important;
+  border-radius: clamp(13px, 1.12vw, 21px) !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.13),rgba(0,0,0,.18)) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.18) !important;
+}
+.dock-glass .category-tile::before,
+.dock-glass .category-tile::after {
+  display: none !important;
+}
+.dock-glass .category-tile.cat-apps {
+  background: linear-gradient(145deg,#29a966,#07814f) !important;
+}
+.dock-glass .category-tile.cat-streaming {
+  background: linear-gradient(145deg,#282a34,#090a10) !important;
+}
+.dock-glass .category-tile.cat-media {
+  background: linear-gradient(145deg,#688bd0,#385eaa) !important;
+}
+.dock-glass .category-tile.cat-movies {
+  background: linear-gradient(145deg,#168ee3,#0860b8) !important;
+}
+.dock-glass .category-tile.cat-live {
+  background: linear-gradient(145deg,#f14358,#b91f3d) !important;
+}
+.dock-glass .category-tile .category-symbol {
+  order: 0 !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  height: clamp(34px,3.0vw,52px) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  color: #fff !important;
+  font-size: clamp(30px,2.4vw,46px) !important;
+  line-height: 1 !important;
+  text-shadow: 0 2px 8px rgba(0,0,0,.25) !important;
+}
+.dock-glass .category-tile .category-label {
+  order: 1 !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(15px,.92vw,19px) !important;
+  font-weight: 750 !important;
+  line-height: 1.1 !important;
+  letter-spacing: .01em !important;
+  text-align: center !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 0 1px 4px rgba(0,0,0,.45) !important;
+}
+.dock-glass .category-tile .category-subtitle { display:none !important; }
+
+/* App shortcuts: a clear silver bevel with a larger, centered logo plate. */
+.dock-glass .app-tile {
+  isolation: isolate !important;
+  overflow: visible !important;
+  padding: 2px 5px 0 !important;
+  gap: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.dock-glass .app-tile::before {
+  left: 2%;
+  right: 2%;
+  top: 33%;
+  bottom: 1%;
+  border: 2px solid rgba(255,255,255,.94);
+  border-radius: clamp(12px,1.0vw,18px);
+  background: linear-gradient(145deg,
+    #ffffff 0%,
+    #aeb3b8 8%,
+    #f7f8f9 18%,
+    #8d9297 30%,
+    #f4f5f6 44%,
+    #777d82 100%);
+  box-shadow:
+    0 5px 11px rgba(0,0,0,.58),
+    inset 0 1px 2px rgba(255,255,255,.98),
+    inset 0 -3px 4px rgba(0,0,0,.34);
+}
+.dock-glass .app-tile::after {
+  left: 5.5%;
+  right: 5.5%;
+  top: 38%;
+  bottom: 7%;
+  border: 3px solid #34393e;
+  border-radius: clamp(9px,.78vw,14px);
+  background: linear-gradient(180deg,#ffffff 0%,#fbfbfb 58%,#e0e3e6 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.99),
+    inset 0 -3px 6px rgba(0,0,0,.18);
+}
+.dock-glass .app-tile .app-label {
+  order: -1 !important;
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: 0 0 32% !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 0 3px !important;
+  overflow: hidden !important;
+  color: rgba(255,255,255,var(--text-brightness)) !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: clamp(18px,1.12vw,23px) !important;
+  font-weight: 400 !important;
+  line-height: 1.12 !important;
+  letter-spacing: -.015em !important;
+  text-align: center !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow: 0 1px 7px rgba(0,0,0,.82) !important;
+}
+.dock-glass .app-tile .app-icon-image,
+.dock-glass .app-tile .app-symbol {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 62% !important;
+  width: 88% !important;
+  min-width: 0 !important;
+  height: 62% !important;
+  min-height: 0 !important;
+  max-width: 88% !important;
+  max-height: 62% !important;
+  margin: 0 !important;
+  object-fit: contain !important;
+}
+.dock-glass .app-tile .app-icon-image {
+  display: block;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 5px !important;
+  background: transparent !important;
+  transform: scale(1.16);
+  filter: brightness(var(--icon-brightness));
+}
+.dock-glass .app-tile .app-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #202124;
+  font-size: clamp(31px,2.25vw,44px);
+  line-height: 1;
+  filter: brightness(var(--icon-brightness));
+  text-shadow: none;
+}
+.dock-glass .app-tile .symbol-nuvio {
+  width: 62% !important;
+  height: 62% !important;
+  border: 3px solid #34383c;
+  border-radius: 12px;
+}
+.dock-glass .app-tile .symbol-prime { color:#151515; }
+.dock-glass .app-tile .symbol-prime small { color:#151515; }
+.dock-glass .app-tile .symbol-spotify { color:#159447; }
+.dock-glass .app-tile .symbol-plex { color:#d88917; }
+
+/* Dedicated YouTube wordmark: readable at normal TV viewing distance. */
+.dock-glass .app-tile .app-brand-youtube {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 0 0 62%;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px,.5vw,10px);
+  width: 92%;
+  height: 62%;
+  min-height: 0;
+  color: #151515;
+  white-space: nowrap;
+}
+.dock-glass .app-tile .app-brand-youtube .youtube-play {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: clamp(32px,2.55vw,49px);
+  height: clamp(23px,1.9vw,36px);
+  border-radius: 8px;
+  background: #e62117;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(17px,1.45vw,27px);
+  line-height: 1;
+}
+.dock-glass .app-tile .app-brand-youtube .youtube-word {
+  color: #151515;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(19px,1.48vw,29px);
+  font-weight: 800;
+  letter-spacing: -.065em;
+  line-height: 1;
+}
+.dock-glass .app-tile[data-kind="youtube"] .app-icon-image,
+.dock-glass .app-tile[data-kind="youtube"] .app-symbol {
+  display: none !important;
+}
+
+/* Focus motion remains transform-only to protect webOS rendering performance. */
+.dock-glass .app-tile:hover,
+.dock-glass .app-tile:focus,
+.dock-glass .app-tile.focused {
+  z-index: 4;
+  transform: translateY(-3px) scale(1.025);
+  outline: 2px solid rgba(255,255,255,.86) !important;
+  outline-offset: 3px;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.dock-glass .category-tile:hover,
+.dock-glass .category-tile:focus,
+.dock-glass .category-tile.focused {
+  z-index: 4;
+  transform: translateY(-3px) scale(1.025);
+  outline: 2px solid rgba(255,255,255,.88) !important;
+  outline-offset: 3px;
+  box-shadow: 0 7px 16px rgba(0,0,0,.32) !important;
+  filter: brightness(1.06) !important;
+}
+@media (max-height:850px) {
+  .dock-glass .app-tile .app-label { font-size:clamp(17px,1.04vw,21px) !important; }
+  .dock-glass .category-tile .category-label { font-size:clamp(14px,.86vw,17px) !important; }
+}
