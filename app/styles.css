@@ -2380,3 +2380,88 @@ body.glass-light .dock-glass .app-tile.focused {
   .dock-zone { bottom: 15vh !important; }
   .dock-glass .app-row { gap: clamp(3px, .3vw, 6px) !important; }
 }
+
+
+/* LG Home Center 1.1.23 — larger, more vivid cards inside a pronounced frosted-glass dock */
+.dock-zone {
+  width: min(100vw, 1920px) !important;
+  bottom: 17vh !important;
+  overflow: visible !important;
+}
+
+/* A clearer glass cradle around the complete seven-card row. */
+.dock-glass {
+  width: 100% !important;
+  padding: clamp(7px, .48vw, 10px) !important;
+  border: 1.5px solid rgba(225, 242, 255, .66) !important;
+  border-radius: clamp(22px, 2.15vw, 40px) !important;
+  background: linear-gradient(132deg,
+    rgba(52, 69, 88, .70) 0%,
+    rgba(24, 34, 48, .62) 42%,
+    rgba(10, 17, 28, .70) 100%) !important;
+  box-shadow:
+    0 26px 78px rgba(0, 0, 0, .52),
+    0 0 34px rgba(92, 170, 239, .25),
+    inset 0 2px 2px rgba(255, 255, 255, .52),
+    inset 0 0 0 1px rgba(205, 231, 255, .18),
+    inset 0 -18px 34px rgba(0, 0, 0, .23) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.65) brightness(1.12) !important;
+  backdrop-filter: blur(24px) saturate(1.65) brightness(1.12) !important;
+  overflow: visible !important;
+}
+
+.dock-glass::before {
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background:
+    radial-gradient(ellipse at 18% 0%,
+      rgba(255, 255, 255, .50) 0%,
+      rgba(255, 255, 255, .20) 22%,
+      transparent 55%),
+    linear-gradient(112deg,
+      rgba(255, 255, 255, .34) 0%,
+      rgba(255, 255, 255, .13) 20%,
+      rgba(160, 205, 245, .055) 48%,
+      transparent 72%),
+    linear-gradient(180deg,
+      rgba(230, 245, 255, .19) 0%,
+      transparent 45%,
+      rgba(0, 0, 0, .18) 100%) !important;
+}
+
+.dock-glass::after {
+  inset: 1px !important;
+  border-radius: inherit !important;
+  border: 1px solid rgba(225, 241, 255, .20) !important;
+  border-top-color: rgba(255, 255, 255, .68) !important;
+  pointer-events: none !important;
+}
+
+.dock-glass .app-row {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: clamp(3px, .22vw, 5px) !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+/* Increase the artwork's colour intensity while retaining each card's own palette. */
+.dock-glass .app-tile.home-dock-tile .home-dock-art {
+  filter: saturate(1.58) contrast(1.07) brightness(1.035) !important;
+}
+
+/* Give the dock glass a subtle cool rim and brighter specular edge. */
+.dock-glass .app-tile.home-dock-tile::before {
+  border-color: rgba(230, 246, 255, .48) !important;
+  box-shadow:
+    0 0 20px rgba(91, 174, 245, .30),
+    0 0 5px rgba(235, 248, 255, .28),
+    inset 0 2px 13px rgba(255, 255, 255, .38),
+    inset 0 0 22px rgba(176, 220, 255, .16),
+    inset 0 -9px 18px rgba(0, 0, 0, .22) !important;
+}
+
+@media (max-height: 850px) {
+  .dock-zone { bottom: 15vh !important; }
+  .dock-glass { padding: 6px !important; }
+  .dock-glass .app-row { gap: 3px !important; }
+}
