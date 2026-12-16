@@ -2237,12 +2237,12 @@ body.glass-light .dock-glass .app-tile.focused {
   filter: blur(1.35px) brightness(.76) saturate(.92) !important;
   transform: scaleY(-1) !important;
   transform-origin: center center !important;
-  -webkit-mask-image: linear-gradient(to bottom,
+  -webkit-mask-image: linear-gradient(to top,
     rgba(0,0,0,.62) 0%,
     rgba(0,0,0,.43) 24%,
     rgba(0,0,0,.20) 58%,
     transparent 100%) !important;
-  mask-image: linear-gradient(to bottom,
+  mask-image: linear-gradient(to top,
     rgba(0,0,0,.62) 0%,
     rgba(0,0,0,.43) 24%,
     rgba(0,0,0,.20) 58%,
