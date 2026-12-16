@@ -1,9 +1,11 @@
-# LG Home Center v1.2.4
+# LG Home Center v1.2.5
 
-## Modificari in v1.2.4
-- Am reactivat panoul de import pentru imaginile personale in Setari > General.
-- Am adaugat buton vizibil pentru importarea mai multor imagini, reimprospatarea bibliotecii, galeria imaginilor importate si stergerea colectiei personale.
-- Imaginile importate sunt salvate in biblioteca locala IndexedDB a aplicatiei si pot fi folosite individual sau in slideshow cu sursa Personal / All.
-- Accesul la stickul USB depinde de selectorul de fisiere disponibil in firmware-ul webOS; aplicatia poate importa doar fisierele oferite de acel selector.
+## Modificari in v1.2.5
+- Am adaugat modul experimental pentru wallpaper video, dezactivat implicit.
+- Accepta un singur clip MP4 de maximum 30 de secunde, 1920 × 1080 si 30 MB.
+- Clipul este fara sunet, ruleaza in loop si este stocat separat de imaginile personale.
+- Redarea se suspenda cand sunt deschise Setari, prognoza, panourile Apps/Inputs, screensaver-ul sau alta aplicatie.
+- Wallpaper-ul static ramane disponibil ca rezerva. Slideshow-ul de imagini este suspendat cat timp video wallpaper este activ.
+- Performanta trebuie verificata pe televizor; functia poate fi dezactivata oricand.
 
-Detalii in `docs/RELEASE_NOTES_1.2.4.md`.
+Detalii in `docs/RELEASE_NOTES_1.2.5.md`.
