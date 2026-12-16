@@ -125,9 +125,17 @@ jobs:
           ! grep -q 'id="categoryRow"' app/index.html
           grep -q 'id="appRow"' app/index.html
           grep -q 'const DOCK_ITEMS = \[' app/app.js
-          for dock_asset in stremio youtube live-channels nuvio homebrew-channel glasshouse apps; do
-            test -s "app/assets/dock/${dock_asset}.webp"
+          for dock_asset in \
+            stremio.webp \
+            youtube.webp \
+            live-channels.webp \
+            nuvio.webp \
+            homebrew-channel.webp \
+            glasshouse.webp \
+            apps.webp; do
+            test -s "app/assets/dock/$dock_asset"
           done
+          grep -q 'const DOCK_ITEMS = \[' app/app.js
           grep -q 'id="weatherHighLow"' app/index.html
           grep -q 'id="inputsButton"' app/index.html
           grep -q 'id="activeInputName"' app/index.html
