@@ -2180,3 +2180,120 @@ body.glass-light .dock-glass .app-tile.focused {
   .dock-zone { bottom: 10vh !important; }
   .dock-glass .app-row { gap: clamp(6px, .5vw, 9px) !important; }
 }
+
+
+/* LG Home Center 1.1.21 — stronger glass finish, inset focus frame, visible fading reflections */
+
+/* Stronger glossy glass: a broad diagonal sheen, brighter top highlight and deeper edge shading. */
+.dock-glass .app-tile.home-dock-tile::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 3 !important;
+  inset: 2.2% 1.25% 3% !important;
+  border: 1px solid rgba(218,239,255,.22) !important;
+  border-radius: 5.7% / 10% !important;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(255,255,255,.34) 0%, rgba(255,255,255,.12) 24%, transparent 54%),
+    linear-gradient(118deg,
+      rgba(255,255,255,.20) 0%,
+      rgba(255,255,255,.085) 18%,
+      transparent 39%,
+      rgba(132,193,238,.055) 66%,
+      rgba(255,255,255,.10) 100%),
+    linear-gradient(180deg,
+      rgba(220,240,255,.18) 0%,
+      rgba(145,190,228,.075) 23%,
+      transparent 52%,
+      rgba(0,0,0,.13) 100%) !important;
+  box-shadow:
+    0 0 13px rgba(95,174,238,.20),
+    inset 0 2px 8px rgba(255,255,255,.22),
+    inset 0 -7px 14px rgba(0,0,0,.17),
+    inset 1px 0 5px rgba(255,255,255,.10) !important;
+  pointer-events: none !important;
+}
+
+/* The mirrored image begins immediately under the tile. The fade now starts visible
+   at the card edge and becomes transparent farther down (the previous gradient was reversed). */
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection {
+  position: absolute !important;
+  z-index: 1 !important;
+  left: 0 !important;
+  top: calc(100% - 1px) !important;
+  display: block !important;
+  width: 100% !important;
+  height: 85% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  object-fit: fill !important;
+  object-position: center !important;
+  background: transparent !important;
+  opacity: .58 !important;
+  filter: blur(1.35px) brightness(.76) saturate(.92) !important;
+  transform: scaleY(-1) !important;
+  transform-origin: center center !important;
+  -webkit-mask-image: linear-gradient(to bottom,
+    rgba(0,0,0,.62) 0%,
+    rgba(0,0,0,.43) 24%,
+    rgba(0,0,0,.20) 58%,
+    transparent 100%) !important;
+  mask-image: linear-gradient(to bottom,
+    rgba(0,0,0,.62) 0%,
+    rgba(0,0,0,.43) 24%,
+    rgba(0,0,0,.20) 58%,
+    transparent 100%) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
+/* Keep enough room below the dock for the full reflection. */
+.dock-zone {
+  bottom: 15vh !important;
+  overflow: visible !important;
+}
+.dock-glass,
+.dock-glass .app-row {
+  overflow: visible !important;
+}
+
+/* Remove the old external outline/scale. The white selection line is drawn just
+   inside the SVG card perimeter, following its rounded corners exactly. */
+.dock-glass .app-tile.home-dock-tile:hover,
+.dock-glass .app-tile.home-dock-tile:focus,
+.dock-glass .app-tile.home-dock-tile.focused {
+  z-index: 5 !important;
+  transform: translateY(-2px) !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.dock-glass .app-tile.home-dock-tile::after {
+  content: none !important;
+  display: none !important;
+}
+.dock-glass .app-tile.home-dock-tile:hover::after,
+.dock-glass .app-tile.home-dock-tile:focus::after,
+.dock-glass .app-tile.home-dock-tile.focused::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  z-index: 4 !important;
+  inset: 2.2% 1.25% 3% !important;
+  border: 2px solid rgba(255,255,255,.98) !important;
+  border-radius: 5.7% / 10% !important;
+  background: transparent !important;
+  box-shadow:
+    0 0 8px rgba(210,238,255,.55),
+    inset 0 0 7px rgba(220,242,255,.22) !important;
+  pointer-events: none !important;
+}
+@media (max-height: 850px) {
+  .dock-zone { bottom: 14vh !important; }
+}
