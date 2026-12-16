@@ -37,6 +37,9 @@ $ThumbCount = (Get-ChildItem (Join-Path $AppPath 'assets/wallpapers/movies/thumb
 if ($MovieCount -lt 37 -or $ThumbCount -ne $MovieCount) { throw "Expected at least 37 movie wallpapers and one thumbnail per image; found $MovieCount and $ThumbCount." }
 if (-not ($AppInfo.appCategory -contains 'home')) { throw 'appCategory home is required for Home Chooser.' }
 if (-not ($AppInfo.requiredPermissions -contains 'org.webosbrew.homechooser.applications')) { throw 'Home Chooser application permission is required.' }
+foreach ($ReflectionName in 'stremio','youtube','live-channels','nuvio','homebrew','glasshouse','apps') {
+    if (-not (Test-Path (Join-Path $AppPath "assets/dock/reflections/$ReflectionName.webp"))) { throw "Pre-rendered reflection missing: $ReflectionName.webp. Run: node tools/build-reflections.js" }
+}
 New-Item -ItemType Directory -Path $DistPath -Force | Out-Null
 ares-package $AppPath -o $DistPath
 Write-Host "IPK package created in: $DistPath" -ForegroundColor Green

@@ -142,6 +142,19 @@ jobs:
           }
           console.log('Validated all seven landscape 16:9 SVG dock artworks.');
           NODE
+          node - <<'NODE'
+          const fs = require('fs');
+          const names = ['stremio', 'youtube', 'live-channels', 'nuvio', 'homebrew', 'glasshouse', 'apps'];
+          for (const name of names) {
+            const artwork = `app/assets/dock/artwork/${name}.webp`;
+            const reflection = `app/assets/dock/reflections/${name}.webp`;
+            if (!fs.existsSync(artwork) || fs.statSync(artwork).size < 1000) throw new Error(`Missing or empty final WebP artwork: ${artwork}`);
+            if (!fs.existsSync(reflection) || fs.statSync(reflection).size < 1000) throw new Error(`Missing or empty pre-rendered reflection: ${reflection}`);
+            if (!fs.readFileSync('app/app.js', 'utf8').includes(`asset: 'assets/dock/artwork/${name}.webp'`)) throw new Error(`App does not reference final artwork: ${name}`);
+            if (!fs.readFileSync('app/app.js', 'utf8').includes(`reflection: 'assets/dock/reflections/${name}.webp'`)) throw new Error(`App does not reference pre-rendered reflection: ${name}`);
+          }
+          console.log('Validated all seven final WebP card artworks and seven pre-rendered reflections.');
+          NODE
           grep -q 'id="appRow"' app/index.html
           grep -q 'id="weatherHighLow"' app/index.html
           grep -q 'id="inputsButton"' app/index.html
@@ -176,6 +189,17 @@ jobs:
           grep -q 'async function collectSlideshowItems' app/app.js
           grep -q 'wallpaperSlideshowEnabled' app/index.html
           ! grep -q 'cloudWallpaperFeedUrl' app/index.html
+          # 1.2.0 performance rules: reflections are pre-rendered files, not computed on the TV.
+          for dock_item in stremio youtube live-channels nuvio homebrew glasshouse apps; do
+            test -s "app/assets/dock/reflections/${dock_item}.webp"
+            grep -q "reflection: 'assets/dock/reflections/${dock_item}.webp'" app/app.js
+          done
+          if grep -q 'home-dock-reflection-source' app/app.js; then
+            echo "ERROR: runtime reflection generation must not return; run tools/build-reflections.js instead."
+            exit 1
+          fi
+          grep -q 'function scheduleClock' app/app.js
+          grep -q 'function showStoredWallpaper' app/app.js
           mkdir -p dist
           ares-package app -o dist
           IPK_PATH="$(find dist -maxdepth 1 -type f -name '*.ipk' -print -quit)"
@@ -185,6 +209,11 @@ jobs:
           fi
           echo "IPK package created:"
           ls -lh "$IPK_PATH"
+          IPK_BYTES="$(stat -c '%s' "$IPK_PATH")"
+          if [[ "$IPK_BYTES" -gt 20971520 ]]; then
+            echo "ERROR: IPK is larger than the 20 MB budget ($IPK_BYTES bytes). Run tools/optimize-wallpapers.js."
+            exit 1
+          fi
 
       - name: Generate Homebrew manifest
         env:
@@ -223,12 +252,16 @@ jobs:
           print("Homebrew manifest generated successfully.")
           PY
 
+      - name: Build parallel Home Center (Next) package
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: node tools/build-side-by-side.js
+
       - name: Upload test IPK artifact
         if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: lg-home-center-test-v${{ steps.meta.outputs.version }}
-          path: dist/*.ipk
+          path: dist/com.homecenter.launcher.next_*.ipk
           if-no-files-found: error
           retention-days: 7
 
