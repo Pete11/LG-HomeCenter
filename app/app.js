@@ -950,13 +950,17 @@
       }, { once: true });
       button.appendChild(artwork);
 
-      const reflection = document.createElement('img');
+      const reflection = document.createElement('div');
       reflection.className = 'home-dock-reflection';
-      reflection.src = item.asset;
-      reflection.alt = '';
       reflection.setAttribute('aria-hidden', 'true');
-      reflection.draggable = false;
-      reflection.addEventListener('error', () => reflection.remove(), { once: true });
+
+      const reflectionArt = document.createElement('img');
+      reflectionArt.className = 'home-dock-reflection-art';
+      reflectionArt.src = item.asset;
+      reflectionArt.alt = '';
+      reflectionArt.draggable = false;
+      reflectionArt.addEventListener('error', () => reflection.remove(), { once: true });
+      reflection.appendChild(reflectionArt);
       button.appendChild(reflection);
 
       button.addEventListener('click', () => activateHomeDockItem(item));
