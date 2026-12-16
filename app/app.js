@@ -510,13 +510,13 @@
     { id: 'live', title: 'Live TV', symbol: 'LIVE', color: 'cat-live', cardColor: '#C72F53', description: 'Live TV and channels' }
   ];
   const HOME_DOCK_ITEMS = [
-    { id: 'stremio', title: 'Stremio', assetIndex: 0, match: /stremio/i },
-    { id: 'youtube', title: 'YouTube', assetIndex: 1, match: /youtube/i },
-    { id: 'live-channels', title: 'Live Channels', assetIndex: 2, match: /live.?channels?|live.?tv|livetv|iptv/i },
-    { id: 'nuvio', title: 'Nuvio', assetIndex: 3, match: /nuvio/i },
-    { id: 'homebrew', title: 'Homebrew Channel', assetIndex: 4, match: /homebrew|hbchannel/i },
-    { id: 'glasshouse', title: 'Glasshouse', assetIndex: 5, match: /glasshouse|glass.house/i },
-    { id: 'apps', title: 'Apps', assetIndex: 6, action: 'library' }
+    { id: 'stremio', title: 'Stremio', asset: 'assets/dock/stremio.svg', match: /stremio/i },
+    { id: 'youtube', title: 'YouTube', asset: 'assets/dock/youtube.svg', match: /youtube/i },
+    { id: 'live-channels', title: 'Live Channels', asset: 'assets/dock/live-channels.svg', match: /live.?channels?|live.?tv|livetv|iptv/i },
+    { id: 'nuvio', title: 'Nuvio', asset: 'assets/dock/nuvio.svg', match: /nuvio/i },
+    { id: 'homebrew', title: 'Homebrew Channel', asset: 'assets/dock/homebrew.svg', match: /homebrew|hbchannel/i },
+    { id: 'glasshouse', title: 'Glasshouse', asset: 'assets/dock/glasshouse.svg', match: /glasshouse|glass.house/i },
+    { id: 'apps', title: 'Apps', asset: 'assets/dock/apps.svg', action: 'library' }
   ];
   const LIBRARY_FILTERS = {
     apps: null,
@@ -936,9 +936,20 @@
       button.className = 'app-tile home-dock-tile';
       button.dataset.index = String(index);
       button.dataset.dockId = item.id;
-      button.style.setProperty('--dock-sprite-position', ((index / (HOME_DOCK_ITEMS.length - 1)) * 100).toFixed(4) + '%');
       button.setAttribute('aria-label', item.title);
       button.title = item.title;
+
+      const artwork = document.createElement('img');
+      artwork.className = 'home-dock-art';
+      artwork.src = item.asset;
+      artwork.alt = item.title;
+      artwork.draggable = false;
+      artwork.addEventListener('error', () => {
+        button.classList.add('artwork-missing');
+        console.warn('Home Center dock artwork could not be loaded:', item.asset);
+      }, { once: true });
+      button.appendChild(artwork);
+
       button.addEventListener('click', () => activateHomeDockItem(item));
       button.addEventListener('focus', () => setFocus(index));
       button.addEventListener('pointerenter', () => focusTileFromPointer(button));
