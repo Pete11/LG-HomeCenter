@@ -122,7 +122,19 @@ jobs:
           grep -Fq '0 6px 9px -2px rgba(0,0,0,.70)' app/styles.css
           grep -Fq 'text-shadow: none !important;' app/styles.css
           grep -Fq 'box-shadow: none !important;' app/styles.css
-          grep -q 'id="categoryRow"' app/index.html
+          ! grep -q 'id="categoryRow"' app/index.html
+          grep -q 'const HOME_DOCK_ITEMS' app/app.js
+          for dock_item in stremio youtube live-channels nuvio homebrew glasshouse apps; do
+            grep -q "id: '$dock_item'" app/app.js
+          done
+          node - <<'NODE'
+          const fs = require('fs');
+          const sprite = fs.readFileSync('app/assets/dock/dock-sprite.webp');
+          if (sprite.toString('ascii', 0, 4) !== 'RIFF' || sprite.toString('ascii', 8, 12) !== 'WEBP') {
+            throw new Error('Seven-card dock sprite is not a valid WebP image.');
+          }
+          console.log('Validated the seven-card dock sprite.');
+          NODE
           grep -q 'id="appRow"' app/index.html
           grep -q 'id="weatherHighLow"' app/index.html
           grep -q 'id="inputsButton"' app/index.html
