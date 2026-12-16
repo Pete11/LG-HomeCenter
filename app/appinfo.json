@@ -1,6 +1,6 @@
 {
   "id": "com.homecenter.launcher",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "vendor": "HomeCenter Project",
   "type": "web",
   "main": "index.html",
