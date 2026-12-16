@@ -136,11 +136,11 @@ jobs:
             const file = `app/assets/dock/${name}.svg`;
             if (!fs.existsSync(file)) throw new Error(`Missing dock artwork: ${file}`);
             const svg = fs.readFileSync(file, 'utf8');
-            if (!svg.includes('<svg') || !svg.includes('viewBox="0 0 960 540"')) {
+            if (!svg.includes('<svg') || !svg.includes('viewBox="0 0 420 610"')) {
               throw new Error(`Invalid or unexpected SVG artwork: ${file}`);
             }
           }
-          console.log('Validated all seven landscape 16:9 SVG dock artworks.');
+          console.log('Validated all seven portrait 420x610 SVG dock artworks.');
           NODE
           grep -q 'id="appRow"' app/index.html
           grep -q 'id="weatherHighLow"' app/index.html
