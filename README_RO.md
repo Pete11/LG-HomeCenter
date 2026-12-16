@@ -1,8 +1,8 @@
-# LG Home Center v1.2.2
+# LG Home Center v1.2.3
 
-## Modificari in v1.2.2
-- Cardurile neon au acum transparenta in afara formei rotunjite; fundalul negru dreptunghiular al imaginilor nu mai apare peste wallpaper-uri albe sau deschise.
-- Panoul OLED inchis din interiorul fiecarui card este pastrat; sunt eliminate doar zonele aproape negre conectate la exteriorul imaginii.
-- Aceeasi transparenta este aplicata celor sapte reflexii pre-randate.
-- Navigarea, shortcut-urile, setarile, wallpaper-urile, vremea, intrarile TV si integrarea Home Chooser sunt pastrate.
-- Sunt pastrate optimizarile de pornire si randare din v1.2.0/v1.2.1. Detalii in `docs/RELEASE_NOTES_1.2.2.md`.
+## Modificari in v1.2.3
+- Cardurile din dock au o tranzitie mai lina atunci cand selectia se muta de la unul la altul, folosind o animatie de 245 ms cu accelerare/decelerare progresiva.
+- Cardul selectat se ridica acum cu 8 px, pentru ca selectia sa fie mai vizibila, pastrand grafica originala, conturul interior si reflexia.
+- Nu sunt schimbate functionalitatea aplicatiei, grafica, asezarea cardurilor sau celelalte functii existente.
+
+Detalii in `docs/RELEASE_NOTES_1.2.3.md`.
