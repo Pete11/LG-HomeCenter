@@ -950,6 +950,15 @@
       }, { once: true });
       button.appendChild(artwork);
 
+      const reflection = document.createElement('img');
+      reflection.className = 'home-dock-reflection';
+      reflection.src = item.asset;
+      reflection.alt = '';
+      reflection.setAttribute('aria-hidden', 'true');
+      reflection.draggable = false;
+      reflection.addEventListener('error', () => reflection.remove(), { once: true });
+      button.appendChild(reflection);
+
       button.addEventListener('click', () => activateHomeDockItem(item));
       button.addEventListener('focus', () => setFocus(index));
       button.addEventListener('pointerenter', () => focusTileFromPointer(button));

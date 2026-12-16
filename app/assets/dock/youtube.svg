@@ -1,56 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="660" height="960" viewBox="0 0 660 960" role="img" aria-label="YouTube app card">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="YouTube landscape app card">
+
 <defs>
  <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#b9d1e6"/><stop offset=".18" stop-color="#55718b"/>
-  <stop offset=".48" stop-color="#263d57"/><stop offset=".77" stop-color="#7e9ab4"/>
-  <stop offset="1" stop-color="#c5d9ec"/>
+  <stop offset="0" stop-color="#b9d1e6"/><stop offset=".18" stop-color="#6f92ad"/>
+  <stop offset=".48" stop-color="#314d69"/><stop offset=".78" stop-color="#7393af"/>
+  <stop offset="1" stop-color="#c1d9ee"/>
  </linearGradient>
- <linearGradient id="dark" x1="0" y1="0" x2=".95" y2="1">
-  <stop offset="0" stop-color="#26364a"/><stop offset=".36" stop-color="#121f32"/>
-  <stop offset=".78" stop-color="#071322"/><stop offset="1" stop-color="#0a1525"/>
+ <linearGradient id="glass" x1="0" y1="0" x2=".95" y2="1">
+  <stop offset="0" stop-color="#1b3047"/><stop offset=".37" stop-color="#0d1d32"/>
+  <stop offset=".75" stop-color="#071426"/><stop offset="1" stop-color="#101e31"/>
  </linearGradient>
- <linearGradient id="red" x1="0" y1="0" x2=".2" y2="1">
-  <stop offset="0" stop-color="#ff252b"/><stop offset=".52" stop-color="#f10b20"/><stop offset="1" stop-color="#b80014"/>
+ <linearGradient id="red" x1="0" y1="0" x2="0.2" y2="1">
+  <stop offset="0" stop-color="#ff2931"/><stop offset=".52" stop-color="#ef101d"/><stop offset="1" stop-color="#b70715"/>
  </linearGradient>
- <linearGradient id="silver" x1="0" y1="0" x2=".4" y2="1">
-  <stop offset="0" stop-color="#a7bacd"/><stop offset=".35" stop-color="#8197ad"/>
-  <stop offset="1" stop-color="#536c85"/>
+ <linearGradient id="silver" x1="0" y1="0" x2=".2" y2="1">
+  <stop offset="0" stop-color="#e0e8ef"/><stop offset=".42" stop-color="#b5c3d0"/><stop offset="1" stop-color="#8298ad"/>
  </linearGradient>
  <linearGradient id="pink" x1="0" y1="0" x2=".2" y2="1">
-  <stop offset="0" stop-color="#ff3193"/><stop offset=".56" stop-color="#ee0872"/><stop offset="1" stop-color="#ae0754"/>
+  <stop offset="0" stop-color="#ff319b"/><stop offset=".54" stop-color="#ef0877"/><stop offset="1" stop-color="#ad064f"/>
  </linearGradient>
- <linearGradient id="blue" x1="0" y1="0" x2=".2" y2="1">
-  <stop offset="0" stop-color="#10b8ff"/><stop offset=".5" stop-color="#078de4"/><stop offset="1" stop-color="#0754b7"/>
+ <linearGradient id="sky" x1="0" y1="0" x2=".2" y2="1">
+  <stop offset="0" stop-color="#12baff"/><stop offset=".52" stop-color="#087fd8"/><stop offset="1" stop-color="#064a9e"/>
  </linearGradient>
- <linearGradient id="stremioLogo" x1="0" y1="0" x2=".7" y2="1">
-  <stop offset="0" stop-color="#bf36f4"/><stop offset=".52" stop-color="#6547f4"/><stop offset="1" stop-color="#087af4"/>
+ <linearGradient id="stremioLogo" x1="0" y1="0" x2=".75" y2="1">
+  <stop offset="0" stop-color="#bd38f4"/><stop offset=".48" stop-color="#7045f4"/><stop offset="1" stop-color="#0576f4"/>
  </linearGradient>
  <linearGradient id="nuvioLogo" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#10dbeb"/><stop offset=".42" stop-color="#168be8"/>
-  <stop offset=".76" stop-color="#8c36ed"/><stop offset="1" stop-color="#e12de5"/>
+  <stop offset="0" stop-color="#11ddec"/><stop offset=".42" stop-color="#138ee9"/>
+  <stop offset=".78" stop-color="#8738ed"/><stop offset="1" stop-color="#e12de6"/>
  </linearGradient>
- <linearGradient id="appsTile" x1="0" y1="0" x2=".2" y2="1">
-  <stop offset="0" stop-color="#18baff"/><stop offset="1" stop-color="#056bc9"/>
+ <linearGradient id="brewIcon" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#ff4ca4"/><stop offset="1" stop-color="#d90b67"/>
  </linearGradient>
- <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
-  <feGaussianBlur stdDeviation="9" result="blur"/>
-  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+ <filter id="glow" x="-35%" y="-35%" width="170%" height="170%">
+  <feGaussianBlur stdDeviation="9" result="b"/>
+  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
  </filter>
- <filter id="cardShadow" x="-30%" y="-20%" width="160%" height="160%">
-  <feGaussianBlur in="SourceAlpha" stdDeviation="14" result="b"/>
-  <feOffset dy="10" result="o"/>
-  <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+ <filter id="shadow" x="-15%" y="-20%" width="130%" height="150%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/>
+  <feOffset dy="7" result="o"/>
+  <feComponentTransfer><feFuncA type="linear" slope=".42"/></feComponentTransfer>
   <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
  </filter>
 </defs>
-<rect x="24" y="24" width="612" height="912" rx="76" fill="#020914" opacity=".62" filter="url(#cardShadow)"/>
-<rect x="22" y="19" width="616" height="922" rx="78" fill="url(#red)" stroke="url(#frame)" stroke-width="5"/>
-<rect x="30" y="27" width="600" height="906" rx="70" fill="none" stroke="#d3e6f7" stroke-opacity=".14" stroke-width="2"/>
-<path d="M92 33 H568" stroke="#e5f3ff" stroke-opacity=".13" stroke-width="2" stroke-linecap="round"/>
+<rect x="14" y="14" width="932" height="512" rx="54" fill="#020914" opacity=".7" filter="url(#shadow)"/>
+<rect x="12" y="12" width="936" height="512" rx="54" fill="url(#red)" stroke="url(#frame)" stroke-width="4"/>
+<rect x="19" y="19" width="922" height="498" rx="48" fill="none" stroke="#d9eaff" stroke-opacity=".15" stroke-width="2"/>
+<path d="M75 26 H880" stroke="#f4fbff" stroke-opacity=".13" stroke-width="2" stroke-linecap="round"/>
+<path d="M28 115 Q190 20 430 25 H900" fill="none" stroke="#fff" stroke-opacity=".035" stroke-width="3"/>
 
- <rect x="162" y="246" width="336" height="238" rx="66" fill="#f10b20" filter="url(#softGlow)"/>
- <rect x="171" y="255" width="318" height="220" rx="59" fill="#f10b20" stroke="#ff8185" stroke-opacity=".55" stroke-width="4"/>
- <path d="M292 306 Q278 297 278 317 V414 Q278 434 297 423 L385 378 Q405 367 385 355Z" fill="#fff"/>
- <text x="330" y="720" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="78" font-weight="700" letter-spacing="-2" text-anchor="middle">YouTube</text>
-
+ <rect x="86" y="148" width="270" height="244" rx="70" fill="#ff0d18" filter="url(#glow)"/>
+ <rect x="94" y="156" width="254" height="228" rx="62" fill="#ed101d" stroke="#ff777b" stroke-opacity=".55" stroke-width="4"/>
+ <path d="M190 211 Q175 202 175 224 V319 Q175 338 193 329 L278 280 Q295 270 278 260Z" fill="#fff"/>
+ <text x="425" y="326" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="115" font-weight="700" letter-spacing="-5">YouTube</text>
 </svg>
