@@ -511,7 +511,7 @@
   const DOCK_ITEMS = [
     { id: 'stremio', title: 'Stremio', image: 'assets/dock/stremio.webp', match: /stremio/i },
     { id: 'youtube', title: 'YouTube', image: 'assets/dock/youtube.webp', match: /youtube/i },
-    { id: 'live-channels', title: 'Live Channels', image: 'assets/dock/live-channels.webp', match: /live.?channels|live.?tv|iptv/i, fallbackAppId: 'com.webos.app.livetv' },
+    { id: 'live-channels', title: 'Live Channels', image: 'assets/dock/live-channels.webp', match: /channels|live.?tv|iptv/i, fallbackAppId: 'com.webos.app.livetv' },
     { id: 'nuvio', title: 'Nuvio', image: 'assets/dock/nuvio.webp', match: /nuvio/i },
     { id: 'homebrew', title: 'Homebrew Channel', image: 'assets/dock/homebrew-channel.webp', match: /homebrew|hbchannel/i, fallbackAppId: 'org.webosbrew.hbchannel' },
     { id: 'glasshouse', title: 'Glasshouse', image: 'assets/dock/glasshouse.webp', match: /glasshouse/i },
