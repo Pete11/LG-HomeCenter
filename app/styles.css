@@ -3321,3 +3321,15 @@ body .dock-zone .dock-glass .app-row {
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* LG Home Center 1.2.3 — smoother dock focus and a more pronounced card lift. */
+.home-screen .dock-glass .app-tile.home-dock-tile {
+  transition:
+    transform 245ms cubic-bezier(.22,.80,.25,1),
+    filter 220ms ease !important;
+}
+.home-screen .dock-glass .app-tile.home-dock-tile:hover,
+.home-screen .dock-glass .app-tile.home-dock-tile:focus,
+.home-screen .dock-glass .app-tile.home-dock-tile.focused {
+  transform: translate3d(0, -8px, 0) !important;
+}
