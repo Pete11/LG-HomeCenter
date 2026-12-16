@@ -1935,3 +1935,91 @@ body.glass-light .dock-glass .app-tile.focused {
     font-size: clamp(19px, 1.22vw, 24px) !important;
   }
 }
+
+/* LG Home Center 1.1.17 — seven supplied artwork cards in one dock row */
+.dock-zone {
+  width: min(94vw, 1800px) !important;
+  bottom: 8.5vh !important;
+}
+.dock-glass {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible !important;
+}
+.dock-glass::before,
+.dock-glass::after,
+.dock-glass .category-row,
+.dock-glass .dock-row-divider {
+  display: none !important;
+}
+.dock-glass .app-row {
+  position: relative !important;
+  z-index: 1 !important;
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: clamp(7px, .68vw, 13px) !important;
+}
+.dock-glass .app-tile,
+.dock-glass .app-tile.home-dock-tile {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 420 / 244 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: url("assets/dock/dock-sprite.webp") !important;
+  background-repeat: no-repeat !important;
+  background-size: 700% 100% !important;
+  background-position: var(--dock-sprite-position, 0%) center !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  transform: translateZ(0);
+  outline: none !important;
+  cursor: pointer;
+  transition: transform 150ms cubic-bezier(.22,.61,.36,1), filter 150ms ease !important;
+}
+.dock-glass .app-tile::before,
+.dock-glass .app-tile::after,
+.dock-glass .app-tile .app-icon-image,
+.dock-glass .app-tile .app-symbol,
+.dock-glass .app-tile .app-label,
+.dock-glass .app-tile .app-brand-youtube {
+  display: none !important;
+  content: none !important;
+}
+.dock-glass .app-tile:hover,
+.dock-glass .app-tile:focus,
+.dock-glass .app-tile.focused {
+  z-index: 4 !important;
+  transform: translateY(-4px) scale(1.035) !important;
+  outline: 2px solid rgba(200,225,255,.92) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 18px rgba(80,155,255,.24) !important;
+  filter: brightness(1.07) !important;
+}
+.dock-hint {
+  margin-top: 12px !important;
+  font-size: clamp(10px, .65vw, 12px) !important;
+  letter-spacing: .12em !important;
+}
+@media (max-height: 850px) {
+  .dock-zone { bottom: 8vh !important; }
+  .dock-glass .app-row { gap: clamp(6px, .6vw, 11px) !important; }
+}
+
+
+/* The home dock contains only the seven supplied artwork cards. */
+.dock-hint { display: none !important; }
