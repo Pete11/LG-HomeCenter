@@ -52,5 +52,5 @@
  <path d="M82 100 Q57 87 57 122 V416 Q57 454 93 435 L370 296 Q411 276 372 247 L96 101 Q88 97 82 100Z" fill="url(#nuvioLogo)" filter="url(#glow)"/>
  <path d="M168 176 Q147 164 147 188 V354 Q147 378 171 365 L310 297 Q340 282 311 262Z" fill="#101a30"/>
  <path d="M198 216 Q185 209 185 226 V327 Q185 344 201 334 L270 298 Q288 288 270 277Z" fill="#fff"/>
- <text x="435" y="326" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="118" font-weight="800" letter-spacing="4">NUVIO</text>
+ <text x="435" y="326" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="127" font-weight="800" letter-spacing="4">NUVIO</text>
 </svg>
