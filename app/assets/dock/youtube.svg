@@ -52,5 +52,5 @@
  <rect x="86" y="148" width="270" height="244" rx="70" fill="#ff0d18" filter="url(#glow)"/>
  <rect x="94" y="156" width="254" height="228" rx="62" fill="#ed101d" stroke="#ff777b" stroke-opacity=".55" stroke-width="4"/>
  <path d="M190 211 Q175 202 175 224 V319 Q175 338 193 329 L278 280 Q295 270 278 260Z" fill="#fff"/>
- <text x="425" y="326" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="115" font-weight="700" letter-spacing="-5">YouTube</text>
+ <text x="425" y="326" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="124" font-weight="700" letter-spacing="-5">YouTube</text>
 </svg>
