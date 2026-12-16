@@ -185,6 +185,15 @@ jobs:
           grep -q 'function renderCategories' app/app.js
           grep -q 'function refreshNetworkStatus' app/app.js
           grep -q 'id="legacyPersonalWallpaperTools" hidden' app/index.html
+          grep -q 'id="wallpaperVideo"' app/index.html
+          grep -q 'preload="none"' app/index.html
+          grep -q 'id="videoWallpaperEnabled"' app/index.html
+          grep -q "indexedDB.open('HomeCenterDB', 3)" app/app.js
+          grep -q "videoWallpaperEnabled: false" app/app.js
+          grep -q 'function syncVideoWallpaperPlayback' app/app.js
+          grep -q 'function videoWallpaperPlaybackAllowed' app/app.js
+          grep -q 'function inspectVideoWallpaperFile' app/app.js
+          grep -q 'function clearVideoWallpaper' app/app.js
           grep -q 'wallpaperSlideshowInterval' app/index.html
           grep -q 'async function collectSlideshowItems' app/app.js
           grep -q 'wallpaperSlideshowEnabled' app/index.html
