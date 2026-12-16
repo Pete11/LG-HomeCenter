@@ -2023,3 +2023,34 @@ body.glass-light .dock-glass .app-tile.focused {
 
 /* The home dock contains only the seven supplied artwork cards. */
 .dock-hint { display: none !important; }
+
+
+/* LG Home Center 1.1.18 — individual resolution-independent SVG dock artwork */
+.dock-glass .app-tile.home-dock-tile {
+  aspect-ratio: 1139 / 667 !important;
+  background: none !important;
+  background-image: none !important;
+  background-color: transparent !important;
+  overflow: visible !important;
+}
+.dock-glass .app-tile.home-dock-tile .home-dock-art {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  object-fit: fill !important;
+  background: transparent !important;
+  filter: none !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+.dock-glass .app-tile.home-dock-tile.artwork-missing .home-dock-art {
+  display: none !important;
+}
