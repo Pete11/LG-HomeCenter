@@ -2297,3 +2297,86 @@ body.glass-light .dock-glass .app-tile.focused {
 @media (max-height: 850px) {
   .dock-zone { bottom: 14vh !important; }
 }
+
+
+/* LG Home Center 1.1.22 — larger landscape dock cards, stronger glossy glass and pronounced reflections */
+
+/* Use more of the 16:9 canvas while preserving seven equal landscape cards. */
+.dock-zone {
+  width: min(99vw, 1900px) !important;
+  bottom: 16vh !important;
+  overflow: visible !important;
+}
+.dock-glass,
+.dock-glass .app-row {
+  overflow: visible !important;
+}
+.dock-glass .app-row {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: clamp(4px, .36vw, 7px) !important;
+  align-items: center !important;
+}
+.dock-glass .app-tile.home-dock-tile {
+  aspect-ratio: 16 / 9 !important;
+  overflow: visible !important;
+}
+
+/* Stronger glass: a visible upper-left reflection, brighter diagonal sheen,
+   luminous top edge and deeper glass shading without hiding the SVG artwork. */
+.dock-glass .app-tile.home-dock-tile::before {
+  inset: 1.8% 1.0% 2.5% !important;
+  border: 1px solid rgba(226,244,255,.38) !important;
+  border-radius: 5.7% / 10% !important;
+  background:
+    radial-gradient(ellipse at 16% 0%,
+      rgba(255,255,255,.52) 0%,
+      rgba(255,255,255,.25) 18%,
+      rgba(255,255,255,.08) 39%,
+      transparent 62%),
+    linear-gradient(118deg,
+      rgba(255,255,255,.30) 0%,
+      rgba(255,255,255,.16) 17%,
+      rgba(255,255,255,.035) 37%,
+      transparent 51%,
+      rgba(137,201,250,.10) 76%,
+      rgba(255,255,255,.16) 100%),
+    linear-gradient(180deg,
+      rgba(224,243,255,.24) 0%,
+      rgba(154,204,245,.13) 25%,
+      rgba(255,255,255,.025) 51%,
+      rgba(0,0,0,.22) 100%) !important;
+  box-shadow:
+    0 0 18px rgba(95,174,238,.32),
+    0 0 5px rgba(225,244,255,.22),
+    inset 0 2px 12px rgba(255,255,255,.34),
+    inset 0 0 22px rgba(170,215,250,.12),
+    inset 0 -9px 18px rgba(0,0,0,.24),
+    inset 1px 0 7px rgba(255,255,255,.16) !important;
+}
+
+/* Full-height mirrored reflection. It is strongest right below the card,
+   then fades distinctly to transparent toward the bottom. */
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection {
+  top: calc(100% - 1px) !important;
+  height: 100% !important;
+  opacity: .76 !important;
+  filter: blur(1.15px) brightness(.82) saturate(.95) !important;
+  transform: scaleY(-1) !important;
+  -webkit-mask-image: linear-gradient(to top,
+    rgba(0,0,0,.78) 0%,
+    rgba(0,0,0,.58) 19%,
+    rgba(0,0,0,.31) 46%,
+    rgba(0,0,0,.11) 72%,
+    transparent 100%) !important;
+  mask-image: linear-gradient(to top,
+    rgba(0,0,0,.78) 0%,
+    rgba(0,0,0,.58) 19%,
+    rgba(0,0,0,.31) 46%,
+    rgba(0,0,0,.11) 72%,
+    transparent 100%) !important;
+  pointer-events: none !important;
+}
+@media (max-height: 850px) {
+  .dock-zone { bottom: 15vh !important; }
+  .dock-glass .app-row { gap: clamp(3px, .3vw, 6px) !important; }
+}
