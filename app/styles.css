@@ -2860,3 +2860,99 @@ body.glass-light .dock-glass .app-tile.focused {
   .dock-glass { padding-bottom: clamp(110px, 8vw, 144px) !important; }
   .dock-glass .app-row { gap: clamp(4px, .34vw, 7px) !important; }
 }
+
+
+/* LG Home Center 1.1.26 — slightly larger landscape cards, lighter frosted glass dock,
+   half-card lower glass area and no visible lower outline. */
+.dock-zone {
+  width: min(100vw, 1920px) !important;
+  bottom: 4.5vh !important;
+  overflow: visible !important;
+}
+
+/* Widen the cards and tighten the gaps; artwork stays at its native 16:9 ratio. */
+.dock-glass {
+  width: 100% !important;
+  padding: clamp(6px, .42vw, 9px) clamp(5px, .32vw, 7px) clamp(54px, 4vw, 78px) !important;
+  border: 1px solid rgba(164, 205, 244, .42) !important;
+  border-bottom: 0 !important;
+  border-radius: clamp(19px, 1.55vw, 30px) clamp(19px, 1.55vw, 30px) 0 0 !important;
+  background: linear-gradient(180deg,
+    rgba(18, 28, 43, .30) 0%,
+    rgba(12, 20, 33, .24) 48%,
+    rgba(7, 12, 21, .12) 78%,
+    rgba(5, 9, 16, 0) 100%) !important;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, .28),
+    0 0 24px rgba(82, 150, 214, .13),
+    inset 0 1px 1px rgba(255, 255, 255, .30),
+    inset 0 0 0 1px rgba(210, 232, 255, .045) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(1.28) brightness(.72) !important;
+  backdrop-filter: blur(30px) saturate(1.28) brightness(.72) !important;
+  overflow: visible !important;
+}
+
+/* Translucent sheen on top and sides. The bottom dissolves instead of drawing a frame. */
+.dock-glass::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  background:
+    radial-gradient(ellipse at 18% 0%,
+      rgba(255,255,255,.25) 0%,
+      rgba(255,255,255,.10) 24%,
+      transparent 58%),
+    linear-gradient(112deg,
+      rgba(255,255,255,.17) 0%,
+      rgba(255,255,255,.055) 23%,
+      transparent 55%,
+      rgba(118,178,232,.065) 100%),
+    linear-gradient(180deg,
+      rgba(224,241,255,.10) 0%,
+      rgba(190,220,250,.035) 48%,
+      transparent 100%) !important;
+}
+.dock-glass::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 0 !important;
+  border: 1px solid rgba(220,240,255,.10) !important;
+  border-bottom: 0 !important;
+  border-top-color: rgba(255,255,255,.36) !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+}
+
+/* Keep the reflections full-card-size while the glass backing extends only half a card below. */
+.dock-glass .app-row {
+  position: relative !important;
+  z-index: 2 !important;
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  width: 100% !important;
+  gap: clamp(2px, .12vw, 3px) !important;
+  overflow: visible !important;
+}
+.dock-glass .app-tile.home-dock-tile {
+  aspect-ratio: 16 / 9 !important;
+  overflow: visible !important;
+}
+.dock-glass .app-tile.home-dock-tile .home-dock-art {
+  filter: saturate(1.52) contrast(1.08) brightness(1.045) !important;
+}
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection {
+  width: 100% !important;
+  height: 100% !important;
+  opacity: .60 !important;
+  filter: blur(1.1px) brightness(.78) saturate(1.12) !important;
+}
+@media (max-height: 850px) {
+  .dock-zone { bottom: 3.5vh !important; }
+  .dock-glass { padding-bottom: clamp(48px, 4vw, 68px) !important; }
+  .dock-glass .app-row { gap: 2px !important; }
+}
