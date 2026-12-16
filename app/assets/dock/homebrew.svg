@@ -54,6 +54,6 @@
  <path d="M319 212 H344 Q382 212 379 249 Q376 282 321 282" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
  <path d="M158 213 Q239 229 319 211" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
  <circle cx="197" cy="265" r="13" fill="#fff"/><circle cx="244" cy="258" r="15" fill="#fff"/><circle cx="282" cy="301" r="13" fill="#fff"/><circle cx="201" cy="323" r="12" fill="#fff"/><circle cx="248" cy="344" r="11" fill="#fff"/>
- <text x="445" y="246" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="77" font-weight="650">Homebrew</text>
+ <text x="445" y="246" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="83" font-weight="650">Homebrew</text>
  <text x="445" y="336" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="77" font-weight="650">Channel</text>
 </svg>
