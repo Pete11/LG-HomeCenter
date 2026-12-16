@@ -1,8 +1,8 @@
-# LG Home Center v1.2.2
+# LG Home Center v1.2.3
 
-## Changes in v1.2.2
-- Dock artwork now uses transparency outside each rounded neon card, so no rectangular black image canvas appears on light or white wallpapers.
-- The dark OLED panel inside each card is preserved; only near-black pixels connected to the outside of the artwork are removed.
-- Matching transparency is applied to all seven pre-rendered reflections.
-- Existing launcher navigation, shortcuts, settings, wallpapers, weather, inputs and Home Chooser integration are retained.
-- Keeps the v1.2.0/v1.2.1 startup and rendering optimizations. See `docs/RELEASE_NOTES_1.2.2.md`.
+## Changes in v1.2.3
+- Dock cards now transition more smoothly when focus moves between them, using a 245 ms eased transform.
+- The selected neon card lifts 8 px above the dock, making the focus state clearer while preserving the original card artwork, in-card highlight and reflections.
+- No changes to app behavior, artwork, layout, or existing launcher features.
+
+See `docs/RELEASE_NOTES_1.2.3.md` for details.
