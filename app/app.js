@@ -1155,6 +1155,11 @@
 
   function openSettings(tab) {
     closeScreensaver(); $('settingsOverlay').classList.remove('hidden'); $('settingsOverlay').setAttribute('aria-hidden', 'false');
+    const personalWallpaperTools = $('legacyPersonalWallpaperTools');
+    if (personalWallpaperTools) {
+      personalWallpaperTools.hidden = false;
+      personalWallpaperTools.setAttribute('aria-hidden', 'false');
+    }
     selectTab(tab || 'general'); renderAppEditor(); hydrateSettingsForm(); renderWallpaperGallery(); renderPersonalWallpaperGallery();
     const first = document.querySelector('.settings-tab.active'); if (first) first.focus();
     if ((tab || 'general') === 'home') checkHomeChooser();

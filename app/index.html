@@ -140,13 +140,19 @@
               <div class="inline-field"><input id="wallpaperUrl" type="url" placeholder="https://.../wallpaper.jpg"><button id="applyWallpaperUrl" class="small-action" type="button">Apply URL</button></div>
               <button id="clearWallpaper" class="text-action" type="button">Restore default wallpaper</button>
             </div>
-            <div id="legacyPersonalWallpaperTools" hidden aria-hidden="true">
-              <span id="personalWallpaperCount">0 images</span>
-              <input id="wallpaperFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif" multiple>
-              <button id="refreshPersonalWallpapers" type="button">Refresh legacy library</button>
-              <button id="clearPersonalWallpapers" type="button">Clear legacy library</button>
-              <div id="personalWallpaperGallery"></div>
-              <div id="personalWallpaperStatus">Legacy personal image storage</div>
+            <div id="legacyPersonalWallpaperTools" hidden aria-hidden="true" class="setting-card personal-wallpaper-tools">
+              <div class="library-title-row">
+                <div><h2>My Wallpapers</h2><p>Import your own JPG, JPEG, PNG or WebP images. Select files from the USB drive if it is available in the TV file picker. Imported images are saved in Home Center on this TV, so the USB drive can be removed after a successful import.</p></div>
+                <span class="library-count" id="personalWallpaperCount">0 images</span>
+              </div>
+              <div class="button-row wallpaper-import-actions">
+                <label class="small-action file-button" for="wallpaperFile" tabindex="0">Import images</label>
+                <input id="wallpaperFile" class="wallpaper-file-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif" multiple>
+                <button id="refreshPersonalWallpapers" class="small-action" type="button">Refresh library</button>
+                <button id="clearPersonalWallpapers" class="small-action" type="button">Clear imported images</button>
+              </div>
+              <div id="personalWallpaperGallery" class="personal-wallpaper-gallery" aria-label="Imported wallpapers"></div>
+              <div id="personalWallpaperStatus" class="muted wallpaper-gallery-status" role="status" aria-live="polite">No personal wallpapers imported yet.</div>
             </div>
             <div class="setting-card">
               <h2>Wallpaper Slideshow</h2>
