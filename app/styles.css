@@ -2465,3 +2465,172 @@ body.glass-light .dock-glass .app-tile.focused {
   .dock-glass { padding: 6px !important; }
   .dock-glass .app-row { gap: 3px !important; }
 }
+
+
+/* LG Home Center 1.1.24 — portrait cards with a black frosted-glass cradle including their reflections */
+.dock-zone {
+  width: min(99vw, 1900px) !important;
+  left: 50% !important;
+  bottom: 4vh !important;
+  transform: translateX(-50%) !important;
+  overflow: visible !important;
+}
+.dock-glass {
+  position: relative !important;
+  isolation: isolate !important;
+  width: 100% !important;
+  height: auto !important;
+  padding: clamp(14px, 1vw, 20px) clamp(10px, .8vw, 16px) clamp(128px, 11.5vw, 220px) !important;
+  border: 1px solid rgba(139, 188, 232, .30) !important;
+  border-radius: clamp(24px, 2.2vw, 42px) !important;
+  background: linear-gradient(142deg,
+    rgba(13, 19, 30, .91) 0%,
+    rgba(2, 5, 11, .83) 48%,
+    rgba(8, 14, 25, .90) 100%) !important;
+  box-shadow:
+    0 28px 86px rgba(0, 0, 0, .86),
+    0 0 42px rgba(45, 99, 161, .16),
+    inset 0 1px 1px rgba(255, 255, 255, .20),
+    inset 0 0 0 1px rgba(183, 217, 250, .08),
+    inset 0 -18px 35px rgba(0, 0, 0, .48) !important;
+  -webkit-backdrop-filter: blur(38px) saturate(.92) brightness(.48) !important;
+  backdrop-filter: blur(38px) saturate(.92) brightness(.48) !important;
+  overflow: hidden !important;
+}
+.dock-glass::before {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  background:
+    radial-gradient(ellipse at 18% 0%,
+      rgba(255, 255, 255, .18) 0%,
+      rgba(255, 255, 255, .055) 25%,
+      transparent 58%),
+    linear-gradient(112deg,
+      rgba(255, 255, 255, .13) 0%,
+      rgba(255, 255, 255, .035) 22%,
+      transparent 56%,
+      rgba(79, 139, 205, .045) 100%),
+    linear-gradient(180deg,
+      rgba(220, 239, 255, .08) 0%,
+      transparent 36%,
+      rgba(0, 0, 0, .30) 100%) !important;
+}
+.dock-glass::after {
+  content: "" !important;
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 1px !important;
+  border: 1px solid rgba(224, 242, 255, .10) !important;
+  border-top-color: rgba(255, 255, 255, .28) !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+}
+.dock-glass .app-row {
+  position: relative !important;
+  z-index: 1 !important;
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  width: 100% !important;
+  gap: clamp(7px, .6vw, 12px) !important;
+  overflow: visible !important;
+}
+.dock-glass .app-tile.home-dock-tile {
+  position: relative !important;
+  isolation: isolate !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 420 / 610 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  transform: translateZ(0);
+  outline: none !important;
+  cursor: pointer;
+}
+.dock-glass .app-tile.home-dock-tile .home-dock-art {
+  position: absolute !important;
+  z-index: 2 !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  object-fit: fill !important;
+  background: transparent !important;
+  filter: saturate(1.28) contrast(1.06) brightness(1.035) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection {
+  position: absolute !important;
+  z-index: 1 !important;
+  left: 0 !important;
+  top: calc(100% - 1px) !important;
+  display: block !important;
+  width: 100% !important;
+  height: 45% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  object-fit: fill !important;
+  object-position: center !important;
+  background: transparent !important;
+  opacity: .53 !important;
+  filter: blur(.75px) brightness(.76) saturate(1.18) !important;
+  transform: scaleY(-1) !important;
+  transform-origin: center center !important;
+  -webkit-mask-image: linear-gradient(to top,
+    rgba(0,0,0,.70) 0%,
+    rgba(0,0,0,.43) 34%,
+    rgba(0,0,0,.17) 69%,
+    transparent 100%) !important;
+  mask-image: linear-gradient(to top,
+    rgba(0,0,0,.70) 0%,
+    rgba(0,0,0,.43) 34%,
+    rgba(0,0,0,.17) 69%,
+    transparent 100%) !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+.dock-glass .app-tile.home-dock-tile.artwork-missing .home-dock-art,
+.dock-glass .app-tile.home-dock-tile.artwork-missing .home-dock-reflection {
+  display: none !important;
+}
+.dock-glass .app-tile.home-dock-tile:hover,
+.dock-glass .app-tile.home-dock-tile:focus,
+.dock-glass .app-tile.home-dock-tile.focused {
+  z-index: 5 !important;
+  transform: translateY(-4px) scale(1.018) !important;
+  filter: brightness(1.08) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+@media (max-height: 850px) {
+  .dock-zone { bottom: 3vh !important; }
+  .dock-glass {
+    padding-top: 10px !important;
+    padding-bottom: clamp(105px, 11vw, 155px) !important;
+  }
+  .dock-glass .app-row { gap: clamp(5px, .45vw, 9px) !important; }
+}
