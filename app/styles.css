@@ -2027,7 +2027,7 @@ body.glass-light .dock-glass .app-tile.focused {
 
 /* LG Home Center 1.1.18 — individual resolution-independent SVG dock artwork */
 .dock-glass .app-tile.home-dock-tile {
-  aspect-ratio: 1139 / 667 !important;
+  aspect-ratio: 11 / 16 !important;
   background: none !important;
   background-image: none !important;
   background-color: transparent !important;
@@ -2053,4 +2053,26 @@ body.glass-light .dock-glass .app-tile.focused {
 }
 .dock-glass .app-tile.home-dock-tile.artwork-missing .home-dock-art {
   display: none !important;
+}
+
+
+/* LG Home Center 1.1.19 — portrait cards on a native 16:9 TV screen */
+.dock-zone {
+  width: min(94vw, 1800px) !important;
+  bottom: 8.5vh !important;
+}
+.dock-glass .app-row {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: clamp(8px, .7vw, 14px) !important;
+}
+.dock-glass .app-tile.home-dock-tile {
+  aspect-ratio: 11 / 16 !important;
+}
+.dock-glass .app-tile.home-dock-tile .home-dock-art {
+  object-fit: fill !important;
+}
+@media (max-height: 850px) {
+  .dock-zone { bottom: 7vh !important; }
+  .dock-glass .app-row { gap: clamp(6px, .55vw, 10px) !important; }
 }
