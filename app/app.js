@@ -954,13 +954,49 @@
       reflection.className = 'home-dock-reflection';
       reflection.setAttribute('aria-hidden', 'true');
 
-      const reflectionArt = document.createElement('img');
-      reflectionArt.className = 'home-dock-reflection-art';
-      reflectionArt.src = item.asset;
-      reflectionArt.alt = '';
-      reflectionArt.draggable = false;
-      reflectionArt.addEventListener('error', () => reflection.remove(), { once: true });
-      reflection.appendChild(reflectionArt);
+      const reflectionSource = document.createElement('img');
+      reflectionSource.className = 'home-dock-reflection-source';
+      reflectionSource.src = item.asset;
+      reflectionSource.alt = '';
+      reflectionSource.draggable = false;
+      reflectionSource.addEventListener('load', () => {
+        if (!button.contains(reflection)) return;
+        const width = reflectionSource.naturalWidth || 960;
+        const height = reflectionSource.naturalHeight || 540;
+        const canvas = document.createElement('canvas');
+        canvas.className = 'home-dock-reflection-art';
+        canvas.width = width;
+        canvas.height = height;
+        const context = canvas.getContext('2d');
+        if (!context) {
+          reflectionSource.className = 'home-dock-reflection-art home-dock-reflection-fallback';
+          return;
+        }
+
+        // Draw a true vertical mirror, then multiply its alpha by a smooth fade.
+        context.save();
+        context.translate(0, height);
+        context.scale(1, -1);
+        context.drawImage(reflectionSource, 0, 0, width, height);
+        context.restore();
+
+        context.globalCompositeOperation = 'destination-in';
+        const fade = context.createLinearGradient(0, 0, 0, height);
+        fade.addColorStop(0, 'rgba(255,255,255,.92)');
+        fade.addColorStop(.16, 'rgba(255,255,255,.74)');
+        fade.addColorStop(.38, 'rgba(255,255,255,.43)');
+        fade.addColorStop(.62, 'rgba(255,255,255,.19)');
+        fade.addColorStop(.84, 'rgba(255,255,255,.045)');
+        fade.addColorStop(1, 'rgba(255,255,255,0)');
+        context.fillStyle = fade;
+        context.fillRect(0, 0, width, height);
+        context.globalCompositeOperation = 'source-over';
+
+        reflection.removeChild(reflectionSource);
+        reflection.appendChild(canvas);
+      }, { once: true });
+      reflectionSource.addEventListener('error', () => reflection.remove(), { once: true });
+      reflection.appendChild(reflectionSource);
       button.appendChild(reflection);
 
       button.addEventListener('click', () => activateHomeDockItem(item));

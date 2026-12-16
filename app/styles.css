@@ -3046,3 +3046,104 @@ body.glass-light .dock-glass .app-tile.focused {
   .dock-zone { width: 100vw !important; max-width: none !important; }
   .dock-glass .app-row { gap: 2px !important; }
 }
+
+
+/* LG Home Center 1.1.28 — TV-safe 5cm side inset and true alpha-faded reflections */
+.dock-zone {
+  left: 50% !important;
+  width: 93vw !important;
+  max-width: none !important;
+  bottom: 6vh !important;
+  transform: translateX(-50%) !important;
+  overflow: visible !important;
+}
+.dock-glass {
+  width: 100% !important;
+  max-width: none !important;
+  padding-bottom: clamp(58px, 3.8vw, 78px) !important;
+  border-bottom: 0 !important;
+}
+.dock-glass::after {
+  border-bottom: 0 !important;
+}
+
+/* Seven cards use the whole inset dock width, with no inherited max-width cap. */
+.dock-glass .app-row {
+  width: 100% !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: clamp(2px, .10vw, 3px) !important;
+}
+.dock-glass .app-tile.home-dock-tile {
+  width: 100% !important;
+  max-width: none !important;
+  aspect-ratio: 16 / 9 !important;
+}
+
+/* The canvas already contains a pixel-accurate alpha fade. Do not mask or fade it twice. */
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection {
+  position: absolute !important;
+  z-index: 1 !important;
+  left: 0 !important;
+  top: calc(100% - 1px) !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  opacity: 1 !important;
+  transform: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  background: transparent !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection-art {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  object-fit: fill !important;
+  background: transparent !important;
+  opacity: 1 !important;
+  filter: blur(.85px) brightness(.84) saturate(1.12) !important;
+  transform: none !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection-source {
+  display: none !important;
+}
+@media (max-height: 850px) {
+  .dock-zone { width: 93vw !important; bottom: 6vh !important; }
+  .dock-glass { padding-bottom: clamp(54px, 3.8vw, 72px) !important; }
+}
+
+
+/* Fallback for a WebOS build without a usable 2D canvas context. */
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection-fallback {
+  transform: scaleY(-1) !important;
+  -webkit-mask-image: linear-gradient(to top,
+    rgba(0,0,0,0) 0%,
+    rgba(0,0,0,.045) 16%,
+    rgba(0,0,0,.19) 38%,
+    rgba(0,0,0,.43) 62%,
+    rgba(0,0,0,.74) 84%,
+    rgba(0,0,0,.92) 100%) !important;
+  mask-image: linear-gradient(to top,
+    rgba(0,0,0,0) 0%,
+    rgba(0,0,0,.045) 16%,
+    rgba(0,0,0,.19) 38%,
+    rgba(0,0,0,.43) 62%,
+    rgba(0,0,0,.74) 84%,
+    rgba(0,0,0,.92) 100%) !important;
+}
