@@ -51,6 +51,6 @@
 
  <path d="M188 111 L355 269 Q375 287 356 307 L214 443 Q195 461 176 443 L37 307 Q19 289 38 269 L174 112 Q180 105 188 111Z" fill="url(#stremioLogo)" filter="url(#glow)"/>
  <path d="M163 207 Q163 186 181 198 L255 269 Q269 283 253 297 L181 367 Q163 383 163 360Z" fill="#fff"/>
- <text x="425" y="324" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="112" font-weight="300" letter-spacing="3">stremio</text>
+ <text x="425" y="324" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="120" font-weight="300" letter-spacing="3">stremio</text>
  <path d="M424 358 H862" stroke="#8eb8e5" stroke-opacity=".13" stroke-width="2"/>
 </svg>

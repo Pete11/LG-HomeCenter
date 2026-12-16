@@ -62,6 +62,6 @@
   <rect x="327.5" y="176" width="44.5" height="207" fill="#7669c8"/>
   <rect x="104" y="350" width="268" height="33" fill="#263e86" opacity=".84"/>
  </g>
- <text x="462" y="263" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="83" font-weight="600">Channels</text>
- <text x="466" y="350" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="61" font-weight="400">Live TV</text>
+ <text x="462" y="263" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="90" font-weight="600">Channels</text>
+ <text x="466" y="350" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="66" font-weight="400">Live TV</text>
 </svg>

@@ -51,5 +51,5 @@
 
  <path d="M244 104 L102 241 V393 Q102 421 132 421 H278 Q307 421 307 393 V295 H226" fill="none" stroke="#fff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
  <path d="M244 104 L102 241 V393 Q102 421 132 421 H278 Q307 421 307 393 V295 H226" fill="none" stroke="#f7fbff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
- <text x="402" y="326" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="90" font-weight="500">Glasshouse</text>
+ <text x="402" y="326" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="97" font-weight="500">Glasshouse</text>
 </svg>

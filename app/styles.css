@@ -3184,3 +3184,119 @@ body.glass-light .dock-glass .app-tile.focused {
     rgba(0,0,0,.80) 86%,
     rgba(0,0,0,.98) 100%) !important;
 }
+
+
+/* LG Home Center 1.1.30 — remove the dock completely; keep only the shortcut cards. */
+.dock-zone {
+  width: 93vw !important;
+  max-width: none !important;
+  left: 50% !important;
+  bottom: 6vh !important;
+  transform: translateX(-50%) !important;
+  overflow: visible !important;
+}
+.home-screen .dock-glass,
+body.glass-light .home-screen .dock-glass,
+body .dock-zone .dock-glass {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
+}
+.home-screen .dock-glass::before,
+.home-screen .dock-glass::after,
+body.glass-light .home-screen .dock-glass::before,
+body.glass-light .home-screen .dock-glass::after {
+  display: none !important;
+  content: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+.home-screen .dock-glass .app-row {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: clamp(2px, .10vw, 3px) !important;
+}
+
+/* The reflection is intentionally much softer and much less opaque than 1.1.29. */
+.home-screen .dock-glass .app-tile.home-dock-tile .home-dock-reflection-art {
+  filter: none !important; /* variable blur is baked into the canvas in 16 steps */
+}
+.home-screen .dock-glass .app-tile.home-dock-tile .home-dock-reflection-fallback {
+  filter: blur(1px) brightness(.72) saturate(.88) !important;
+  opacity: .58 !important;
+  -webkit-mask-image: linear-gradient(to top,
+    rgba(0,0,0,0) 0%,
+    rgba(0,0,0,.005) 12%,
+    rgba(0,0,0,.025) 28%,
+    rgba(0,0,0,.08) 46%,
+    rgba(0,0,0,.20) 64%,
+    rgba(0,0,0,.43) 82%,
+    rgba(0,0,0,.67) 100%) !important;
+  mask-image: linear-gradient(to top,
+    rgba(0,0,0,0) 0%,
+    rgba(0,0,0,.005) 12%,
+    rgba(0,0,0,.025) 28%,
+    rgba(0,0,0,.08) 46%,
+    rgba(0,0,0,.20) 64%,
+    rgba(0,0,0,.43) 82%,
+    rgba(0,0,0,.67) 100%) !important;
+}
+
+
+/* Final 1.1.30 override: the dock container has no visual surface at all. */
+.dock-zone {
+  width: 93vw !important;
+  max-width: none !important;
+  left: 50% !important;
+  bottom: calc(6vh + clamp(58px, 3.8vw, 78px)) !important;
+  transform: translateX(-50%) !important;
+}
+body .dock-zone .dock-glass,
+body.glass-light .dock-zone .dock-glass {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
+}
+body .dock-zone .dock-glass::before,
+body .dock-zone .dock-glass::after,
+body.glass-light .dock-zone .dock-glass::before,
+body.glass-light .dock-zone .dock-glass::after {
+  display: none !important;
+  content: none !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+body .dock-zone .dock-glass .app-row {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: clamp(2px, .10vw, 3px) !important;
+}

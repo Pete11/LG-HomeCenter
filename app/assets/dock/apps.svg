@@ -60,5 +60,5 @@
   <rect x="205" y="308" width="92" height="92" rx="23" fill="#277ee6" stroke="#c6e4ff" stroke-width="4"/>
   <rect x="315" y="308" width="92" height="92" rx="23" fill="#78bf25" stroke="#d8f6b8" stroke-width="4"/>
  </g>
- <text x="520" y="326" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="124" font-weight="750">Apps</text>
+ <text x="520" y="326" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="134" font-weight="750">Apps</text>
 </svg>
