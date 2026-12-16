@@ -122,8 +122,20 @@ jobs:
           grep -Fq '0 6px 9px -2px rgba(0,0,0,.70)' app/styles.css
           grep -Fq 'text-shadow: none !important;' app/styles.css
           grep -Fq 'box-shadow: none !important;' app/styles.css
-          grep -q 'id="categoryRow"' app/index.html
+          ! grep -q 'id="categoryRow"' app/index.html
           grep -q 'id="appRow"' app/index.html
+          grep -q 'const DOCK_ITEMS = \[' app/app.js
+          for dock_asset in \
+            stremio.webp \
+            youtube.webp \
+            live-channels.webp \
+            nuvio.webp \
+            homebrew-channel.webp \
+            glasshouse.webp \
+            apps.webp; do
+            test -s "app/assets/dock/$dock_asset"
+          done
+          grep -q 'const DOCK_ITEMS = \[' app/app.js
           grep -q 'id="weatherHighLow"' app/index.html
           grep -q 'id="inputsButton"' app/index.html
           grep -q 'id="activeInputName"' app/index.html
