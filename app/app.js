@@ -509,6 +509,15 @@
     { id: 'movies', title: 'Movies', symbol: '✦', color: 'cat-movies', cardColor: '#A56B32', description: 'Movie and cinema apps' },
     { id: 'live', title: 'Live TV', symbol: 'LIVE', color: 'cat-live', cardColor: '#C72F53', description: 'Live TV and channels' }
   ];
+  const HOME_DOCK_ITEMS = [
+    { id: 'stremio', title: 'Stremio', assetIndex: 0, match: /stremio/i },
+    { id: 'youtube', title: 'YouTube', assetIndex: 1, match: /youtube/i },
+    { id: 'live-channels', title: 'Live Channels', assetIndex: 2, match: /live.?channels?|live.?tv|livetv|iptv/i },
+    { id: 'nuvio', title: 'Nuvio', assetIndex: 3, match: /nuvio/i },
+    { id: 'homebrew', title: 'Homebrew Channel', assetIndex: 4, match: /homebrew|hbchannel/i },
+    { id: 'glasshouse', title: 'Glasshouse', assetIndex: 5, match: /glasshouse|glass.house/i },
+    { id: 'apps', title: 'Apps', assetIndex: 6, action: 'library' }
+  ];
   const LIBRARY_FILTERS = {
     apps: null,
     streaming: /netflix|youtube|prime|disney|hbo|max|hotstar|stream|stremio|nuvio|apple.?tv/i,
@@ -615,8 +624,8 @@
   function closeAppLibrary() {
     $('appLibraryOverlay').classList.add('hidden');
     $('appLibraryOverlay').setAttribute('aria-hidden', 'true');
-    const category = categoryTiles()[currentCategoryFocus];
-    if (category) focusAndReveal(category);
+    const appsTile = tiles()[HOME_DOCK_ITEMS.length - 1] || tiles()[currentFocus];
+    if (appsTile) focusAndReveal(appsTile);
     resetIdleTimer();
   }
   function closeInputsPicker() {
@@ -916,57 +925,32 @@
   }
 
   function renderApps() {
-    const row = $('appRow'); row.innerHTML = '';
-    settings.apps = settings.apps.slice(0, 6);
-    const count = Math.max(1, settings.apps.length);
-    row.style.setProperty('--app-count', count);
-    settings.apps.forEach((app, index) => {
-      const button = document.createElement('button'); button.className = 'app-tile'; button.type = 'button'; button.dataset.index = String(index);
-      const appKind = safeClass(app.kind || 'custom');
-      button.dataset.kind = appKind;
-      const isYouTube = appKind.toLowerCase() === 'youtube' || String(app.name || '').trim().toLowerCase() === 'youtube';
-      const suppliedCardColor = /^#[0-9a-f]{3,8}$/i.test(String(app.iconColor || '')) ? app.iconColor : '';
-      const brandCardColor = getShortcutCardColor(app.name, appKind);
-      const cardColor = brandCardColor || suppliedCardColor || '#376C86';
-      button.style.setProperty('--tile-color', cardColor);
-      const fallback = document.createElement('span'); fallback.className = 'app-symbol symbol-' + appKind; fallback.textContent = app.symbol === 'prime' ? '' : (app.symbol || '◇');
-      if (app.kind === 'prime') fallback.innerHTML = 'prime<br><small>video</small>';
-      if (app.iconColor && /^#[0-9a-f]{3,8}$/i.test(app.iconColor)) button.style.setProperty('--app-icon-bg', app.iconColor);
-      if (isYouTube) {
-        button.dataset.kind = 'youtube';
-        const brand = document.createElement('span'); brand.className = 'app-brand-youtube'; brand.setAttribute('aria-hidden', 'true');
-        const play = document.createElement('span'); play.className = 'youtube-play'; play.textContent = '▶';
-        const word = document.createElement('span'); word.className = 'youtube-word'; word.textContent = 'YouTube';
-        brand.append(play, word);
-        button.appendChild(brand);
-      } else if (app.iconSrc) {
-        const image = document.createElement('img');
-        image.className = 'app-icon-image';
-        image.alt = (app.name || 'Application') + ' icon';
-        image.addEventListener('load', () => {
-          extractDominantIconColor(image, color => button.style.setProperty('--tile-color', color));
-        });
-        image.addEventListener('error', () => {
-          image.remove();
-          if (!button.contains(fallback)) button.insertBefore(fallback, button.firstChild);
-        });
-        if (!/^(data:|blob:|file:)/i.test(String(app.iconSrc))) image.crossOrigin = 'anonymous';
-        image.src = app.iconSrc;
-        button.appendChild(image);
-        if (image.complete && image.naturalWidth) {
-          extractDominantIconColor(image, color => button.style.setProperty('--tile-color', color));
-        }
-      } else button.appendChild(fallback);
-      const label = document.createElement('span'); label.className = 'app-label'; label.textContent = app.name || ('Shortcut ' + (index + 1));
-      button.appendChild(label); button.setAttribute('aria-label', 'Open ' + (app.name || ('Shortcut ' + (index + 1))));
-      button.addEventListener('click', () => launchApp(index));
+    const row = $('appRow');
+    if (!row) return;
+    row.innerHTML = '';
+    row.style.setProperty('--app-count', HOME_DOCK_ITEMS.length);
+
+    HOME_DOCK_ITEMS.forEach((item, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'app-tile home-dock-tile';
+      button.dataset.index = String(index);
+      button.dataset.dockId = item.id;
+      button.style.setProperty('--dock-sprite-position', ((index / (HOME_DOCK_ITEMS.length - 1)) * 100).toFixed(4) + '%');
+      button.setAttribute('aria-label', item.title);
+      button.title = item.title;
+      button.addEventListener('click', () => activateHomeDockItem(item));
       button.addEventListener('focus', () => setFocus(index));
       button.addEventListener('pointerenter', () => focusTileFromPointer(button));
       button.addEventListener('mouseenter', () => focusTileFromPointer(button));
       row.appendChild(button);
     });
-    setFocus(Math.min(currentFocus, settings.apps.length - 1));
+
+    currentFocus = Math.max(0, Math.min(currentFocus, HOME_DOCK_ITEMS.length - 1));
+    const selected = tiles()[currentFocus] || tiles()[0];
+    if (selected) selected.classList.add('focused');
   }
+
   function focusTileFromPointer(tile) {
     const index = Number(tile && tile.dataset ? tile.dataset.index : NaN);
     if (!Number.isInteger(index) || index < 0 || index >= tiles().length) return;
@@ -990,12 +974,21 @@
   }
   function launchApp(index) {
     const app = settings.apps[index];
-    if (!app || !String(app.appId || '').trim()) { toast('This shortcut has no app assigned. Open Settings → Shortcuts and select an installed app.'); return; }
-    const appId = String(app.appId).trim();
+    if (!app || !String(app.appId || '').trim()) {
+      toast('This shortcut has no app assigned. Open Settings → Shortcuts and select an installed app.');
+      return;
+    }
+    launchAppById(app.appId, app.name);
+  }
+
+  function launchAppById(appIdValue, appName) {
+    const appId = String(appIdValue || '').trim();
+    if (!appId) {
+      toast('No installed app ID was found for ' + (appName || 'this shortcut') + '.');
+      return;
+    }
     const payload = JSON.stringify({ id: appId, params: {} });
     const command = 'luna-send -n 1 -f luna://com.webos.applicationManager/launch ' + shellQuote(payload);
-    // Use Homebrew's root command bridge first. It avoids application-launch
-    // permission differences between webOS TV firmware builds.
     requestWebOSService('luna://org.webosbrew.hbchannel.service', 'exec', { command: command }, function (response) {
       try {
         if (response.error) throw new Error(String(response.error));
@@ -1004,12 +997,59 @@
           const result = parseCommandJson(output);
           if (result.returnValue === false) throw new Error(result.errorText || result.errorCode || 'Application Manager rejected the app ID.');
         }
-        toast('Opening ' + (app.name || appId) + '…');
+        toast('Opening ' + (appName || appId) + '…');
       } catch (error) {
-        launchAppDirect(appId, app.name, error);
+        launchAppDirect(appId, appName, error);
       }
-    }, function (error) { launchAppDirect(appId, app.name, error); });
+    }, function (error) { launchAppDirect(appId, appName, error); });
   }
+
+  function findSavedHomeDockApp(item) {
+    return settings.apps.find(app => {
+      const searchable = [app.name, app.kind, app.appId].join(' ');
+      return item.match.test(searchable) && String(app.appId || '').trim();
+    }) || null;
+  }
+
+  function findInstalledHomeDockApp(item, list) {
+    const candidates = Array.isArray(list) ? list : installedApps;
+    return candidates.find(app => item.match.test([app.title, app.id].join(' '))) || null;
+  }
+
+  function activateHomeDockItem(item) {
+    if (!item) return;
+    if (item.action === 'library') {
+      openAppLibrary('apps');
+      return;
+    }
+
+    const savedShortcut = findSavedHomeDockApp(item);
+    if (savedShortcut && savedShortcut.appId) {
+      launchAppById(savedShortcut.appId, item.title);
+      return;
+    }
+
+    const installed = findInstalledHomeDockApp(item);
+    if (installed) {
+      launchAppById(installed.id, item.title);
+      return;
+    }
+
+    toast('Looking for ' + item.title + ' on this TV…');
+    loadInstalledApps(function (error, list) {
+      if (error) {
+        toast('Could not read the installed app list. Check Homebrew Channel.');
+        return;
+      }
+      const match = findInstalledHomeDockApp(item, list);
+      if (!match) {
+        toast(item.title + ' was not found in the installed app list.');
+        return;
+      }
+      launchAppById(match.id, item.title);
+    });
+  }
+
   function launchAppDirect(appId, appName, previousError) {
     if (window.webOS && webOS.service && typeof webOS.service.request === 'function') {
       requestWebOSService('luna://com.webos.applicationManager', 'launch', { id: appId, params: {} }, function (response) {
@@ -2094,13 +2134,13 @@
         }
         if (direction === 'up') {
           event.preventDefault();
-          const next = Math.min(tileIndex, categoryTiles().length - 1);
-          if (categoryTiles()[next]) { focusAndReveal(categoryTiles()[next]); }
+          focusAndReveal($('weatherDisplay'));
           return;
         }
       }
       if (!active || !(active.classList && (active.classList.contains('app-tile') || active.classList.contains('category-tile'))) && !['weatherDisplay','settingsButton','inputsButton'].includes(active.id)) {
-        event.preventDefault(); if (categoryTiles()[0]) { focusAndReveal(categoryTiles()[0]); }
+        event.preventDefault();
+        if (tiles()[0]) focusAndReveal(tiles()[0]);
         return;
       }
     }
@@ -2108,12 +2148,12 @@
       if (active && ['weatherDisplay','settingsButton','inputsButton'].includes(active.id)) { event.preventDefault(); active.click(); return; }
       if (active && active.id === 'networkDisplay') { event.preventDefault(); toast('Network: ' + ($('networkName').textContent || 'Status unavailable')); return; }
       if (active && active.classList && active.classList.contains('category-tile')) { event.preventDefault(); active.click(); return; }
-      if (active && active.classList && active.classList.contains('app-tile')) { event.preventDefault(); launchApp(Number(active.dataset.index)); return; }
-      event.preventDefault(); if (tiles()[currentFocus]) launchApp(currentFocus);
+      if (active && active.classList && active.classList.contains('app-tile')) { event.preventDefault(); active.click(); return; }
+      event.preventDefault(); if (tiles()[currentFocus]) tiles()[currentFocus].click();
     }
   }
   function init() {
-    renderCategories(); renderApps(); applyVisualSettings(); enhanceAllTvSelects(); bindSettings();
+    renderApps(); applyVisualSettings(); enhanceAllTvSelects(); bindSettings();
     const settingsContent = $('settingsContent');
     settingsContent.addEventListener('focusin', event => {
       const focusedElement = event.target;
