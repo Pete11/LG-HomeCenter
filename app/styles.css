@@ -1935,3 +1935,100 @@ body.glass-light .dock-glass .app-tile.focused {
     font-size: clamp(19px, 1.22vw, 24px) !important;
   }
 }
+
+/* LG Home Center 1.1.17 — single row of seven supplied full-card artworks */
+.dock-zone {
+  left: 50% !important;
+  bottom: 8.5vh !important;
+  width: min(94vw, 1840px) !important;
+  transform: translateX(-50%) !important;
+}
+.dock-glass {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.dock-glass::before,
+.dock-glass::after,
+.dock-row-divider,
+.category-row {
+  display: none !important;
+}
+.dock-glass .app-row {
+  position: relative !important;
+  z-index: 1 !important;
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  gap: clamp(4px, .48vw, 9px) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.dock-glass .app-tile.dock-art-tile {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  aspect-ratio: 1.72 / 1 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 solid transparent !important;
+  outline-offset: 2px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  transform: translateZ(0);
+  transition: transform 110ms ease, filter 110ms ease !important;
+}
+.dock-glass .app-tile.dock-art-tile::before,
+.dock-glass .app-tile.dock-art-tile::after {
+  display: none !important;
+  content: none !important;
+}
+.dock-glass .app-tile .dock-card-art {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  pointer-events: none !important;
+  user-select: none !important;
+}
+.dock-glass .app-tile.dock-art-tile:hover,
+.dock-glass .app-tile.dock-art-tile:focus,
+.dock-glass .app-tile.dock-art-tile.focused {
+  z-index: 4 !important;
+  transform: translateY(-2px) scale(1.025) !important;
+  outline: 1.5px solid rgba(176,220,255,.82) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+  filter: brightness(1.045) drop-shadow(0 3px 7px rgba(0,0,0,.34)) !important;
+}
+.dock-hint {
+  margin-top: 8px !important;
+  text-align: center !important;
+  font-size: clamp(9px, .56vw, 11px) !important;
+  letter-spacing: .12em !important;
+  color: rgba(235,245,255,.70) !important;
+  text-shadow: 0 1px 5px rgba(0,0,0,.85) !important;
+}
+@media (max-width: 1200px) {
+  .dock-zone { width: 96vw !important; bottom: 7vh !important; }
+  .dock-glass .app-row { gap: 4px !important; }
+}
