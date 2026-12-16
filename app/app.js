@@ -973,20 +973,61 @@
           return;
         }
 
-        // Draw a true vertical mirror, then multiply its alpha by a smooth fade.
-        context.save();
-        context.translate(0, height);
-        context.scale(1, -1);
-        context.drawImage(reflectionSource, 0, 0, width, height);
-        context.restore();
+        // Render a true mirror. Blur increases in narrow horizontal bands as the
+        // reflection moves away from the card; a separate alpha ramp fades it out.
+        const mirrored = document.createElement('canvas');
+        mirrored.width = width;
+        mirrored.height = height;
+        const mirrorContext = mirrored.getContext('2d');
+        if (!mirrorContext) {
+          reflectionSource.className = 'home-dock-reflection-art home-dock-reflection-fallback';
+          return;
+        }
+        mirrorContext.save();
+        mirrorContext.translate(0, height);
+        mirrorContext.scale(1, -1);
+        mirrorContext.drawImage(reflectionSource, 0, 0, width, height);
+        mirrorContext.restore();
 
+        // Small blur steps make the increase look continuous rather than banded.
+        const blurBands = [
+          { end: .08, blur: .15 },
+          { end: .16, blur: .30 },
+          { end: .24, blur: .48 },
+          { end: .32, blur: .70 },
+          { end: .40, blur: .98 },
+          { end: .48, blur: 1.32 },
+          { end: .56, blur: 1.72 },
+          { end: .64, blur: 2.20 },
+          { end: .72, blur: 2.82 },
+          { end: .80, blur: 3.60 },
+          { end: .90, blur: 4.65 },
+          { end: 1, blur: 6.00 }
+        ];
+        let bandStart = 0;
+        for (const band of blurBands) {
+          const y0 = Math.floor(bandStart * height);
+          const y1 = Math.ceil(band.end * height);
+          context.save();
+          context.beginPath();
+          context.rect(0, y0, width, Math.max(1, y1 - y0));
+          context.clip();
+          context.filter = `blur(${band.blur}px)`;
+          context.drawImage(mirrored, 0, 0, width, height);
+          context.restore();
+          bandStart = band.end;
+        }
+        context.filter = 'none';
+
+        // Strong at the card edge, then fades quickly and smoothly into the wallpaper.
         context.globalCompositeOperation = 'destination-in';
         const fade = context.createLinearGradient(0, 0, 0, height);
-        fade.addColorStop(0, 'rgba(255,255,255,.92)');
-        fade.addColorStop(.16, 'rgba(255,255,255,.74)');
-        fade.addColorStop(.38, 'rgba(255,255,255,.43)');
-        fade.addColorStop(.62, 'rgba(255,255,255,.19)');
-        fade.addColorStop(.84, 'rgba(255,255,255,.045)');
+        fade.addColorStop(0, 'rgba(255,255,255,.98)');
+        fade.addColorStop(.10, 'rgba(255,255,255,.78)');
+        fade.addColorStop(.27, 'rgba(255,255,255,.48)');
+        fade.addColorStop(.48, 'rgba(255,255,255,.23)');
+        fade.addColorStop(.70, 'rgba(255,255,255,.075)');
+        fade.addColorStop(.88, 'rgba(255,255,255,.012)');
         fade.addColorStop(1, 'rgba(255,255,255,0)');
         context.fillStyle = fade;
         context.fillRect(0, 0, width, height);
