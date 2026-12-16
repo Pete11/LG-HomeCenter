@@ -3127,3 +3127,23 @@ body.glass-light .dock-glass .app-tile.focused {
   .dock-zone { width: 93vw !important; bottom: 6vh !important; }
   .dock-glass { padding-bottom: clamp(54px, 3.8vw, 72px) !important; }
 }
+
+
+/* Fallback for a WebOS build without a usable 2D canvas context. */
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection-fallback {
+  transform: scaleY(-1) !important;
+  -webkit-mask-image: linear-gradient(to top,
+    rgba(0,0,0,0) 0%,
+    rgba(0,0,0,.045) 16%,
+    rgba(0,0,0,.19) 38%,
+    rgba(0,0,0,.43) 62%,
+    rgba(0,0,0,.74) 84%,
+    rgba(0,0,0,.92) 100%) !important;
+  mask-image: linear-gradient(to top,
+    rgba(0,0,0,0) 0%,
+    rgba(0,0,0,.045) 16%,
+    rgba(0,0,0,.19) 38%,
+    rgba(0,0,0,.43) 62%,
+    rgba(0,0,0,.74) 84%,
+    rgba(0,0,0,.92) 100%) !important;
+}
