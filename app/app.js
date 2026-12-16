@@ -960,7 +960,7 @@
       reflectionSource.alt = '';
       reflectionSource.draggable = false;
       reflectionSource.addEventListener('load', () => {
-        if (!reflection.isConnected) return;
+        if (!button.contains(reflection)) return;
         const width = reflectionSource.naturalWidth || 960;
         const height = reflectionSource.naturalHeight || 540;
         const canvas = document.createElement('canvas');
@@ -969,7 +969,7 @@
         canvas.height = height;
         const context = canvas.getContext('2d');
         if (!context) {
-          reflectionSource.className = 'home-dock-reflection-art';
+          reflectionSource.className = 'home-dock-reflection-art home-dock-reflection-fallback';
           return;
         }
 
@@ -992,8 +992,8 @@
         context.fillRect(0, 0, width, height);
         context.globalCompositeOperation = 'source-over';
 
-        reflection.replaceChildren(canvas);
-        reflectionSource.remove();
+        reflection.removeChild(reflectionSource);
+        reflection.appendChild(canvas);
       }, { once: true });
       reflectionSource.addEventListener('error', () => reflection.remove(), { once: true });
       reflection.appendChild(reflectionSource);
