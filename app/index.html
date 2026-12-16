@@ -9,6 +9,7 @@
 </head>
 <body>
   <main id="home" class="home-screen">
+    <video id="wallpaperVideo" class="wallpaper-video" muted loop playsinline webkit-playsinline preload="none" aria-hidden="true"></video>
     <img id="wallpaperImage" class="wallpaper-image" alt="" aria-hidden="true">
     <div class="wallpaper-shade"></div>
     <header class="topbar" aria-label="Home status and system controls">
@@ -153,6 +154,17 @@
               </div>
               <div id="personalWallpaperGallery" class="personal-wallpaper-gallery" aria-label="Imported wallpapers"></div>
               <div id="personalWallpaperStatus" class="muted wallpaper-gallery-status" role="status" aria-live="polite">No personal wallpapers imported yet.</div>
+            </div>
+            <div class="setting-card video-wallpaper-card">
+              <h2>Experimental Video Wallpaper</h2>
+              <p>Optional performance test. Import one short silent MP4 (H.264), up to 30 seconds, 1920 × 1080 and 30 MB. Video stays disabled until you turn it on, pauses while Settings, other panels or the screensaver are open, and never runs together with the image slideshow.</p>
+              <div class="button-row wallpaper-import-actions">
+                <label class="small-action file-button" for="videoWallpaperFile" tabindex="0">Import / replace video</label>
+                <input id="videoWallpaperFile" class="wallpaper-file-hidden" type="file" accept="video/mp4,.mp4">
+                <button id="clearVideoWallpaper" class="small-action" type="button">Remove video</button>
+              </div>
+              <label class="toggle-row"><span>Enable video wallpaper (experimental)</span><input id="videoWallpaperEnabled" type="checkbox"></label>
+              <div id="videoWallpaperStatus" class="muted wallpaper-gallery-status" role="status" aria-live="polite">No video imported. MP4 / H.264 only.</div>
             </div>
             <div class="setting-card">
               <h2>Wallpaper Slideshow</h2>
