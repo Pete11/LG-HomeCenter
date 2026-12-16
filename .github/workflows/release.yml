@@ -134,7 +134,7 @@ jobs:
             const file = `app/assets/dock/${name}.svg`;
             if (!fs.existsSync(file)) throw new Error(`Missing dock artwork: ${file}`);
             const svg = fs.readFileSync(file, 'utf8');
-            if (!svg.includes('<svg') || !svg.includes('viewBox="0 0 1139 667"')) {
+            if (!svg.includes('<svg') || !svg.includes('viewBox="0 0 660 960"')) {
               throw new Error(`Invalid or unexpected SVG artwork: ${file}`);
             }
           }
