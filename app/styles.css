@@ -2019,3 +2019,7 @@ body.glass-light .dock-glass .app-tile.focused {
   .dock-zone { bottom: 8vh !important; }
   .dock-glass .app-row { gap: clamp(6px, .6vw, 11px) !important; }
 }
+
+
+/* The home dock contains only the seven supplied artwork cards. */
+.dock-hint { display: none !important; }
