@@ -1,13 +1,8 @@
-# LG Home Center v1.2.0
+# LG Home Center v1.2.2
 
-Arhiva completa a proiectului launcher LG webOS Home Center.
-
-## Modificari in v1.2.0
-- Reflexii pre-randate (fara calcule canvas la pornire), wallpaper-uri mai mici (IPK ~15,8 MB), ceas actualizat o data pe minut, timer de inactivitate limitat, reparat wallpaper-ul de la prima pornire. Detalii in `docs/RELEASE_NOTES_v1.2.0.md`.
-
-## Unelte (optionale, Node.js)
-- `node tools/build-reflections.js` - regenereaza reflexiile dupa modificarea unui SVG din dock.
-- `node tools/optimize-wallpapers.js` - redimensioneaza wallpaper-urile incluse.
-- `node tools/build-side-by-side.js` - creeaza o aplicatie separata `.next`, instalabila alaturi de cea curenta.
-
-Ruleaza `PUBLISH_TO_GITHUB.ps1` din Windows PowerShell pentru publicare pe GitHub.
+## Modificari in v1.2.2
+- Cardurile neon au acum transparenta in afara formei rotunjite; fundalul negru dreptunghiular al imaginilor nu mai apare peste wallpaper-uri albe sau deschise.
+- Panoul OLED inchis din interiorul fiecarui card este pastrat; sunt eliminate doar zonele aproape negre conectate la exteriorul imaginii.
+- Aceeasi transparenta este aplicata celor sapte reflexii pre-randate.
+- Navigarea, shortcut-urile, setarile, wallpaper-urile, vremea, intrarile TV si integrarea Home Chooser sunt pastrate.
+- Sunt pastrate optimizarile de pornire si randare din v1.2.0/v1.2.1. Detalii in `docs/RELEASE_NOTES_1.2.2.md`.

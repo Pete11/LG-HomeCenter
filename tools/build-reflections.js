@@ -11,7 +11,11 @@
  *   npx playwright install chromium
  *   node tools/build-reflections.js
  *
- * Re-run only when a file in app/assets/dock/artwork/ changes.
+ * Before rebuilding after artwork changes, run:
+ *   node tools/prepare-dock-artwork.js --artwork-only
+ * Then run this generator and finish with:
+ *   node tools/prepare-dock-artwork.js --reflections-only
+ * This keeps the outside of both cards and reflections transparent.
  */
 const fs = require('fs');
 const path = require('path');

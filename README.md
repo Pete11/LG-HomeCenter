@@ -1,13 +1,8 @@
-# LG Home Center v1.2.0
+# LG Home Center v1.2.2
 
-Complete source project for the LG webOS Home Center launcher.
-
-## Changes in v1.2.0
-- Pre-rendered dock reflections (no canvas work at launch), smaller wallpapers (IPK about 15.8 MB), once-per-minute clock, throttled idle timer, fixed first-start wallpaper bug. See `docs/RELEASE_NOTES_v1.2.0.md`.
-
-## Tools (optional, Node.js)
-- `node tools/build-reflections.js` - regenerates reflections after a dock SVG changes (needs `playwright` and `sharp`).
-- `node tools/optimize-wallpapers.js` - resizes bundled wallpapers (needs `sharp`).
-- `node tools/build-side-by-side.js` - builds a separate `.next` app that installs next to the current one.
-
-Run `PUBLISH_TO_GITHUB.ps1` from Windows PowerShell to publish to GitHub.
+## Changes in v1.2.2
+- Dock artwork now uses transparency outside each rounded neon card, so no rectangular black image canvas appears on light or white wallpapers.
+- The dark OLED panel inside each card is preserved; only near-black pixels connected to the outside of the artwork are removed.
+- Matching transparency is applied to all seven pre-rendered reflections.
+- Existing launcher navigation, shortcuts, settings, wallpapers, weather, inputs and Home Chooser integration are retained.
+- Keeps the v1.2.0/v1.2.1 startup and rendering optimizations. See `docs/RELEASE_NOTES_1.2.2.md`.
