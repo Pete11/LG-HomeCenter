@@ -2137,6 +2137,10 @@
           focusAndReveal($('weatherDisplay'));
           return;
         }
+        if (direction === 'down') {
+          event.preventDefault();
+          return;
+        }
       }
       if (!active || !(active.classList && (active.classList.contains('app-tile') || active.classList.contains('category-tile'))) && !['weatherDisplay','settingsButton','inputsButton'].includes(active.id)) {
         event.preventDefault();
