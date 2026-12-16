@@ -991,18 +991,22 @@
 
         // Small blur steps make the increase look continuous rather than banded.
         const blurBands = [
-          { end: .08, blur: .15 },
-          { end: .16, blur: .30 },
-          { end: .24, blur: .48 },
-          { end: .32, blur: .70 },
-          { end: .40, blur: .98 },
-          { end: .48, blur: 1.32 },
-          { end: .56, blur: 1.72 },
-          { end: .64, blur: 2.20 },
-          { end: .72, blur: 2.82 },
-          { end: .80, blur: 3.60 },
-          { end: .90, blur: 4.65 },
-          { end: 1, blur: 6.00 }
+          { end: .0625, blur: .10 },
+          { end: .125, blur: .22 },
+          { end: .1875, blur: .42 },
+          { end: .25, blur: .72 },
+          { end: .3125, blur: 1.15 },
+          { end: .375, blur: 1.75 },
+          { end: .4375, blur: 2.55 },
+          { end: .50, blur: 3.55 },
+          { end: .5625, blur: 4.75 },
+          { end: .625, blur: 6.15 },
+          { end: .6875, blur: 7.75 },
+          { end: .75, blur: 9.55 },
+          { end: .8125, blur: 11.45 },
+          { end: .875, blur: 13.45 },
+          { end: .9375, blur: 15.55 },
+          { end: 1, blur: 18.00 }
         ];
         let bandStart = 0;
         for (const band of blurBands) {
@@ -1022,12 +1026,13 @@
         // Strong at the card edge, then fades quickly and smoothly into the wallpaper.
         context.globalCompositeOperation = 'destination-in';
         const fade = context.createLinearGradient(0, 0, 0, height);
-        fade.addColorStop(0, 'rgba(255,255,255,.98)');
-        fade.addColorStop(.10, 'rgba(255,255,255,.78)');
-        fade.addColorStop(.27, 'rgba(255,255,255,.48)');
-        fade.addColorStop(.48, 'rgba(255,255,255,.23)');
-        fade.addColorStop(.70, 'rgba(255,255,255,.075)');
-        fade.addColorStop(.88, 'rgba(255,255,255,.012)');
+        fade.addColorStop(0, 'rgba(255,255,255,.82)');
+        fade.addColorStop(.08, 'rgba(255,255,255,.58)');
+        fade.addColorStop(.20, 'rgba(255,255,255,.34)');
+        fade.addColorStop(.36, 'rgba(255,255,255,.17)');
+        fade.addColorStop(.54, 'rgba(255,255,255,.075)');
+        fade.addColorStop(.72, 'rgba(255,255,255,.025)');
+        fade.addColorStop(.88, 'rgba(255,255,255,.004)');
         fade.addColorStop(1, 'rgba(255,255,255,0)');
         context.fillStyle = fade;
         context.fillRect(0, 0, width, height);
