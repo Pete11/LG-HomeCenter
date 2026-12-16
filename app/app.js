@@ -13,7 +13,7 @@
     textBrightness: 78, iconBrightness: 72, clockBrightness: 72, glassTransparency: 62, dockBlur: 10, glassTint: 'dark', glassGradient: 58,
     pixelShift: false, idleDim: true, screensaverEnabled: false, screensaverDelay: 5, screensaverMode: 'clock',
     autoStandby: 'off', scheduledPowerOffEnabled: false, scheduledPowerOff: '01:00', customCss: '', wallpaperUrl: '', personalWallpaperId: '',
-    wallpaperSlideshowEnabled: false, wallpaperSlideshowInterval: 10, wallpaperSlideshowSource: 'movies'
+    wallpaperSlideshowEnabled: false, wallpaperSlideshowInterval: 10, wallpaperSlideshowSource: 'movies', videoWallpaperEnabled: false
   };
   const DEFAULT_WALLPAPER = 'assets/wallpapers/alpine-lake-4k.jpg';
   // Bundled images are always available offline. Online sources are optional and are checked before applying.
@@ -43,6 +43,8 @@
   let weatherState = { temperature: null, high: null, low: null, code: null, description: 'Loading weather', daily: null, location: 'Bucharest', updatedAt: null };
   let wallpaperObjectUrl = null;
   let screensaverWallpaperUrl = '';
+  let videoWallpaperObjectUrl = null;
+  let videoWallpaperSyncToken = 0;
   let dbPromise = null;
 
   const $ = (id) => document.getElementById(id);
@@ -189,11 +191,13 @@
     closeScreensaver();
     renderForecast();
     $('forecastOverlay').classList.remove('hidden'); $('forecastOverlay').setAttribute('aria-hidden', 'false');
+    syncVideoWallpaperPlayback();
     $('closeForecast').focus();
     if (!weatherState.daily) refreshWeather().then(renderForecast);
   }
   function closeForecast() {
     $('forecastOverlay').classList.add('hidden'); $('forecastOverlay').setAttribute('aria-hidden', 'true');
+    syncVideoWallpaperPlayback();
     $('weatherDisplay').focus(); resetIdleTimer();
   }
   function scheduleWeather() {
@@ -446,6 +450,11 @@
     clearInterval(wallpaperSlideshowTimer);
     wallpaperSlideshowTimer = null;
     if (document.hidden) return;
+    if (settings.videoWallpaperEnabled) {
+      const status = $('wallpaperSlideshowStatus');
+      if (status) status.textContent = 'Image slideshow is paused while video wallpaper is enabled.';
+      return;
+    }
     if (!settings.wallpaperSlideshowEnabled) {
       const status = $('wallpaperSlideshowStatus');
       if (status) status.textContent = 'Slideshow is off. Enable it to rotate through your selected wallpaper library.';
@@ -474,7 +483,7 @@
     }
   }
   async function advanceWallpaperSlideshow() {
-    if (document.hidden || wallpaperSlideshowBusy || !settings.wallpaperSlideshowEnabled) return;
+    if (document.hidden || wallpaperSlideshowBusy || !settings.wallpaperSlideshowEnabled || settings.videoWallpaperEnabled) return;
     if (!$('settingsOverlay').classList.contains('hidden') || !$('forecastOverlay').classList.contains('hidden')) return;
     wallpaperSlideshowBusy = true;
     try {
@@ -588,6 +597,7 @@
     $('appLibraryGrid').innerHTML = '';
     $('appLibraryOverlay').classList.remove('hidden');
     $('appLibraryOverlay').setAttribute('aria-hidden', 'false');
+    syncVideoWallpaperPlayback();
     if (installedApps.length) {
       renderAppLibrary(category);
       return;
@@ -636,6 +646,7 @@
   function closeAppLibrary() {
     $('appLibraryOverlay').classList.add('hidden');
     $('appLibraryOverlay').setAttribute('aria-hidden', 'true');
+    syncVideoWallpaperPlayback();
     const appsTile = tiles()[HOME_DOCK_ITEMS.length - 1] || tiles()[currentFocus];
     if (appsTile) focusAndReveal(appsTile);
     resetIdleTimer();
@@ -645,6 +656,7 @@
     if (!overlay) return;
     overlay.classList.add('hidden');
     overlay.setAttribute('aria-hidden', 'true');
+    syncVideoWallpaperPlayback();
     focusAndReveal($('inputsButton'));
     resetIdleTimer();
   }
@@ -800,6 +812,7 @@
     if (!overlay) { toast('TV input picker is not available in this build.'); return; }
     overlay.classList.remove('hidden');
     overlay.setAttribute('aria-hidden', 'false');
+    syncVideoWallpaperPlayback();
     $('inputsStatus').textContent = 'Reading available TV inputs…';
     $('inputsList').innerHTML = '';
     focusAndReveal($('refreshInputsButton'));
@@ -849,6 +862,7 @@
 
   function handleDocumentVisibilityChange() {
     if (document.hidden) {
+      syncVideoWallpaperPlayback();
       clearTimeout(clockTimer);
       clockTimer = null;
       clearInterval(weatherTimer);
@@ -865,6 +879,7 @@
     refreshActiveTvInput();
     startBackgroundRefreshTimers();
     startWallpaperSlideshow();
+    syncVideoWallpaperPlayback();
   }
 
   function getShortcutCardColor(name, kind) {
@@ -1160,13 +1175,15 @@
       personalWallpaperTools.hidden = false;
       personalWallpaperTools.setAttribute('aria-hidden', 'false');
     }
-    selectTab(tab || 'general'); renderAppEditor(); hydrateSettingsForm(); renderWallpaperGallery(); renderPersonalWallpaperGallery();
+    selectTab(tab || 'general'); renderAppEditor(); hydrateSettingsForm(); renderWallpaperGallery(); renderPersonalWallpaperGallery(); refreshVideoWallpaperStatus();
     const first = document.querySelector('.settings-tab.active'); if (first) first.focus();
     if ((tab || 'general') === 'home') checkHomeChooser();
+    syncVideoWallpaperPlayback();
   }
   function closeSettings() {
     closeAnyTvSelect();
     $('settingsOverlay').classList.add('hidden'); $('settingsOverlay').setAttribute('aria-hidden', 'true');
+    syncVideoWallpaperPlayback();
     if (tiles()[currentFocus]) tiles()[currentFocus].focus(); resetIdleTimer();
   }
   function selectTab(name) {
@@ -1281,6 +1298,7 @@
     $('wallpaperSlideshowEnabled').checked = !!settings.wallpaperSlideshowEnabled;
     $('wallpaperSlideshowInterval').value = String(settings.wallpaperSlideshowInterval || 10);
     $('wallpaperSlideshowSource').value = settings.wallpaperSlideshowSource || 'movies';
+    $('videoWallpaperEnabled').checked = !!settings.videoWallpaperEnabled;
     document.querySelectorAll('select').forEach(syncTvSelect);
     ['textBrightness','iconBrightness','clockBrightness','glassTransparency','dockBlur','glassGradient'].forEach(id => {
       $(id).value = settings[id]; const suffix = id === 'dockBlur' ? 'px' : '%'; $(id + 'Value').textContent = settings[id] + suffix;
@@ -1330,6 +1348,35 @@
     });
     $('refreshPersonalWallpapers').addEventListener('click', refreshPersonalWallpaperLibrary);
     $('clearPersonalWallpapers').addEventListener('click', clearPersonalWallpaperLibraryWithConfirm);
+    $('videoWallpaperFile').addEventListener('change', handleVideoWallpaperFile);
+    const videoWallpaperUploadLabel = document.querySelector('label[for="videoWallpaperFile"]');
+    if (videoWallpaperUploadLabel) videoWallpaperUploadLabel.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); $('videoWallpaperFile').click(); }
+    });
+    $('videoWallpaperEnabled').addEventListener('change', async () => {
+      const enabled = $('videoWallpaperEnabled').checked;
+      if (enabled) {
+        const record = await getVideoWallpaperRecord().catch(() => null);
+        if (!record || !record.blob) {
+          $('videoWallpaperEnabled').checked = false;
+          settings.videoWallpaperEnabled = false;
+          toast('Import one MP4 video before enabling video wallpaper.');
+          return;
+        }
+        settings.videoWallpaperEnabled = true;
+        saveSettings();
+        startWallpaperSlideshow();
+        $('videoWallpaperStatus').textContent = 'Enabled. Playback starts after you close Settings and pauses again when a panel opens.';
+        await syncVideoWallpaperPlayback();
+      } else {
+        settings.videoWallpaperEnabled = false;
+        saveSettings();
+        releaseVideoWallpaper();
+        startWallpaperSlideshow();
+        $('videoWallpaperStatus').textContent = 'Video wallpaper is off. Your static wallpaper is active.';
+      }
+    });
+    $('clearVideoWallpaper').addEventListener('click', clearVideoWallpaper);
     $('wallpaperSlideshowEnabled').addEventListener('change', () => { settings.wallpaperSlideshowEnabled = $('wallpaperSlideshowEnabled').checked; saveSettings(); startWallpaperSlideshow(); });
     $('wallpaperSlideshowInterval').addEventListener('change', () => { settings.wallpaperSlideshowInterval = Number($('wallpaperSlideshowInterval').value) || 10; saveSettings(); startWallpaperSlideshow(); });
     $('wallpaperSlideshowSource').addEventListener('change', () => { settings.wallpaperSlideshowSource = $('wallpaperSlideshowSource').value || 'all'; saveSettings(); startWallpaperSlideshow(); });
@@ -1394,11 +1441,12 @@
     if (dbPromise) return dbPromise;
     dbPromise = new Promise((resolve, reject) => {
       if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
-      const request = indexedDB.open('HomeCenterDB', 2);
+      const request = indexedDB.open('HomeCenterDB', 3);
       request.onupgradeneeded = () => {
         const db = request.result;
         if (!db.objectStoreNames.contains('wallpaper')) db.createObjectStore('wallpaper');
         if (!db.objectStoreNames.contains('userWallpapers')) db.createObjectStore('userWallpapers', { keyPath: 'id' });
+        if (!db.objectStoreNames.contains('videoWallpaper')) db.createObjectStore('videoWallpaper');
       };
       request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
     });
@@ -1421,6 +1469,199 @@
   }
   async function deleteWallpaperBlob() {
     try { const db = await openDb(); return new Promise(resolve => { const tx = db.transaction('wallpaper', 'readwrite'); tx.objectStore('wallpaper').delete('current'); tx.oncomplete = resolve; tx.onerror = resolve; }); } catch (_) { /* no-op */ }
+  }
+  async function saveVideoWallpaperRecord(file, metadata) {
+    const db = await openDb();
+    const record = {
+      blob: file,
+      name: String(file.name || 'Video wallpaper').slice(0, 100),
+      size: Number(file.size) || 0,
+      duration: Number(metadata.duration) || 0,
+      width: Number(metadata.width) || 0,
+      height: Number(metadata.height) || 0,
+      updatedAt: Date.now()
+    };
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('videoWallpaper', 'readwrite');
+      tx.objectStore('videoWallpaper').put(record, 'current');
+      tx.oncomplete = () => resolve(record);
+      tx.onerror = () => reject(tx.error || new Error('Could not save video wallpaper'));
+      tx.onabort = () => reject(tx.error || new Error('Video wallpaper storage was aborted'));
+    });
+  }
+  async function getVideoWallpaperRecord() {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const request = db.transaction('videoWallpaper', 'readonly').objectStore('videoWallpaper').get('current');
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error('Could not read video wallpaper'));
+    });
+  }
+  async function deleteVideoWallpaperRecord() {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('videoWallpaper', 'readwrite');
+      tx.objectStore('videoWallpaper').delete('current');
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error || new Error('Could not remove video wallpaper'));
+    });
+  }
+  function releaseVideoWallpaper() {
+    videoWallpaperSyncToken += 1;
+    const video = $('wallpaperVideo');
+    if (video) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    $('home').classList.remove('has-video-wallpaper');
+    if (videoWallpaperObjectUrl) URL.revokeObjectURL(videoWallpaperObjectUrl);
+    videoWallpaperObjectUrl = null;
+  }
+  function videoWallpaperPlaybackAllowed() {
+    return !!settings.videoWallpaperEnabled &&
+      !document.hidden &&
+      $('settingsOverlay').classList.contains('hidden') &&
+      $('forecastOverlay').classList.contains('hidden') &&
+      $('appLibraryOverlay').classList.contains('hidden') &&
+      $('inputsOverlay').classList.contains('hidden') &&
+      $('screensaver').classList.contains('hidden');
+  }
+  async function syncVideoWallpaperPlayback() {
+    const requestId = ++videoWallpaperSyncToken;
+    const video = $('wallpaperVideo');
+    if (!video) return;
+    if (!videoWallpaperPlaybackAllowed()) {
+      video.pause();
+      if (!settings.videoWallpaperEnabled) $('home').classList.remove('has-video-wallpaper');
+      return;
+    }
+    try {
+      if (!video.src) {
+        const record = await getVideoWallpaperRecord();
+        if (requestId !== videoWallpaperSyncToken) return;
+        if (!record || !record.blob) {
+          settings.videoWallpaperEnabled = false;
+          $('videoWallpaperEnabled').checked = false;
+          saveSettings();
+          $('home').classList.remove('has-video-wallpaper');
+          $('videoWallpaperStatus').textContent = 'No saved video was found. Import an MP4 clip again.';
+          return;
+        }
+        video.muted = true;
+        video.volume = 0;
+        video.loop = true;
+        video.playsInline = true;
+        videoWallpaperObjectUrl = URL.createObjectURL(record.blob);
+        video.src = videoWallpaperObjectUrl;
+        video.load();
+      }
+      $('home').classList.add('has-video-wallpaper');
+      const playResult = video.play();
+      if (playResult && typeof playResult.then === 'function') await playResult;
+      if (requestId !== videoWallpaperSyncToken || !videoWallpaperPlaybackAllowed()) video.pause();
+    } catch (error) {
+      if (requestId !== videoWallpaperSyncToken) return;
+      console.warn('Video wallpaper playback failed:', error);
+      settings.videoWallpaperEnabled = false;
+      $('videoWallpaperEnabled').checked = false;
+      saveSettings();
+      releaseVideoWallpaper();
+      $('videoWallpaperStatus').textContent = 'The TV could not play this clip. Keep the static wallpaper or try an MP4 / H.264 file.';
+      toast('Video wallpaper could not start. Static wallpaper restored.');
+      startWallpaperSlideshow();
+    }
+  }
+  function inspectVideoWallpaperFile(file) {
+    return new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const probe = document.createElement('video');
+      let settled = false;
+      const timeout = setTimeout(() => finish(new Error('Could not read video metadata.')), 15000);
+      function finish(error, metadata) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        probe.pause();
+        probe.removeAttribute('src');
+        probe.load();
+        URL.revokeObjectURL(objectUrl);
+        if (error) reject(error); else resolve(metadata);
+      }
+      probe.preload = 'metadata';
+      probe.muted = true;
+      probe.onloadedmetadata = () => {
+        const width = Number(probe.videoWidth) || 0;
+        const height = Number(probe.videoHeight) || 0;
+        const duration = Number(probe.duration) || 0;
+        if (!width || !height || !Number.isFinite(duration)) return finish(new Error('This MP4 file has invalid video metadata.'));
+        if (duration > 30) return finish(new Error('Use a clip of 30 seconds or less.'));
+        if (width > 1920 || height > 1080) return finish(new Error('Use Full HD 1920 × 1080 or smaller to protect TV performance.'));
+        if (width < height) return finish(new Error('Use a landscape video, not a portrait clip.'));
+        finish(null, { width, height, duration });
+      };
+      probe.onerror = () => finish(new Error('The TV could not read this MP4. Use H.264 video in an MP4 container.'));
+      probe.src = objectUrl;
+      probe.load();
+    });
+  }
+  async function refreshVideoWallpaperStatus() {
+    const status = $('videoWallpaperStatus');
+    if (!status) return;
+    try {
+      const record = await getVideoWallpaperRecord();
+      if (!record || !record.blob) {
+        status.textContent = 'No video imported. MP4 / H.264 · maximum 30 seconds · maximum 1920 × 1080 · 30 MB.';
+        return;
+      }
+      const sizeMb = (Number(record.size) || 0) / (1024 * 1024);
+      status.textContent = 'Ready: ' + record.name + ' · ' + Math.round(record.duration) + ' sec · ' +
+        record.width + ' × ' + record.height + ' · ' + sizeMb.toFixed(1) + ' MB. ' +
+        (settings.videoWallpaperEnabled ? 'Enabled; playback starts when you close Settings.' : 'Imported but disabled.');
+    } catch (_) {
+      status.textContent = 'Video storage is unavailable on this TV.';
+    }
+  }
+  async function handleVideoWallpaperFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const name = String(file.name || '').toLowerCase();
+    try {
+      if (!name.endsWith('.mp4')) throw new Error('Only MP4 files are accepted.');
+      if (file.size <= 0 || file.size > 30 * 1024 * 1024) throw new Error('The video must be smaller than 30 MB.');
+      $('videoWallpaperStatus').textContent = 'Checking video format and resolution…';
+      await requestPersistentStorage();
+      const metadata = await inspectVideoWallpaperFile(file);
+      await saveVideoWallpaperRecord(file, metadata);
+      if (settings.videoWallpaperEnabled) releaseVideoWallpaper();
+      $('videoWallpaperStatus').textContent = 'Imported: ' + file.name + ' · ' + Math.round(metadata.duration) +
+        ' sec · ' + metadata.width + ' × ' + metadata.height + '. ' +
+        (settings.videoWallpaperEnabled ? 'It will resume after you close Settings.' : 'Enable the option above to test it.');
+      toast('Video wallpaper imported.');
+    } catch (error) {
+      $('videoWallpaperStatus').textContent = error.message || 'Video import failed.';
+      toast(error.message || 'Video import failed.');
+    } finally {
+      event.target.value = '';
+    }
+  }
+  async function clearVideoWallpaper() {
+    let record = null;
+    try { record = await getVideoWallpaperRecord(); } catch (_) { /* handled below */ }
+    if (!record) { toast('There is no imported video to remove.'); return; }
+    if (!window.confirm('Remove the imported video wallpaper from this TV?')) return;
+    try {
+      await deleteVideoWallpaperRecord();
+      settings.videoWallpaperEnabled = false;
+      $('videoWallpaperEnabled').checked = false;
+      releaseVideoWallpaper();
+      saveSettings();
+      $('videoWallpaperStatus').textContent = 'Video removed. Your static wallpaper is active.';
+      startWallpaperSlideshow();
+      toast('Video wallpaper removed.');
+    } catch (error) {
+      toast('Could not remove video: ' + (error.message || 'storage error'));
+    }
   }
   function createId() {
     return 'wallpaper-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
@@ -1713,11 +1954,13 @@
     const screensaverBackground = document.querySelector('.screensaver-bg');
     if (screensaverBackground && screensaverWallpaperUrl) screensaverBackground.style.backgroundImage = 'url(' + JSON.stringify(screensaverWallpaperUrl) + ')';
     $('screensaver').classList.remove('hidden'); $('screensaver').setAttribute('aria-hidden', 'false'); updateClock();
+    syncVideoWallpaperPlayback();
   }
   function closeScreensaver() {
     $('screensaver').classList.add('hidden'); $('screensaver').setAttribute('aria-hidden', 'true');
     const screensaverBackground = document.querySelector('.screensaver-bg');
     if (screensaverBackground) screensaverBackground.style.removeProperty('background-image');
+    syncVideoWallpaperPlayback();
     resetIdleTimer();
   }
   function resetIdleTimer() {
@@ -2288,6 +2531,7 @@
         const fallbackApplied = await applyWallpaperUrl(DEFAULT_WALLPAPER);
         if (fallbackApplied) saveSettings();
       }
+      if (settings.videoWallpaperEnabled) await syncVideoWallpaperPlayback();
     })();
     startWallpaperSlideshow();
     if (categoryTiles()[0]) categoryTiles()[0].focus();
