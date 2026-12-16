@@ -1594,7 +1594,7 @@
         const width = Number(probe.videoWidth) || 0;
         const height = Number(probe.videoHeight) || 0;
         const duration = Number(probe.duration) || 0;
-        if (!width || !height || !Number.isFinite(duration)) return finish(new Error('This MP4 file has invalid video metadata.'));
+        if (!width || !height || !Number.isFinite(duration) || duration <= 0) return finish(new Error('This MP4 file has invalid video metadata.'));
         if (duration > 30) return finish(new Error('Use a clip of 30 seconds or less.'));
         if (width > 1920 || height > 1080) return finish(new Error('Use Full HD 1920 × 1080 or smaller to protect TV performance.'));
         if (width < height) return finish(new Error('Use a landscape video, not a portrait clip.'));
@@ -1941,7 +1941,9 @@
         if (settings.personalWallpaperId) restorePersonalWallpaper();
         else if (settings.wallpaperUrl) applyWallpaperUrl(settings.wallpaperUrl);
         else showStoredWallpaper();
-        renderWallpaperGallery(); renderPersonalWallpaperGallery();
+        renderWallpaperGallery(); renderPersonalWallpaperGallery(); refreshVideoWallpaperStatus();
+        if (settings.videoWallpaperEnabled) syncVideoWallpaperPlayback();
+        else releaseVideoWallpaper();
         startWallpaperSlideshow();
         toast('Settings imported.');
       }
