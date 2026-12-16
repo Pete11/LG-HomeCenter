@@ -3147,3 +3147,42 @@ body.glass-light .dock-glass .app-tile.focused {
     rgba(0,0,0,.74) 84%,
     rgba(0,0,0,.92) 100%) !important;
 }
+
+
+/* LG Home Center 1.1.29 — borderless glass dock, extra top breathing room and progressive reflection blur */
+.dock-glass {
+  /* Keep the same dock footprint and glass treatment, but remove every visible outline. */
+  border: 0 !important;
+  outline: 0 !important;
+  padding-top: clamp(20px, 1.2vw, 24px) !important; /* approx. +1 cm above the cards */
+  box-shadow:
+    0 18px 42px rgba(0,0,0,.25),
+    inset 0 1px 1px rgba(255,255,255,.12) !important;
+}
+.dock-glass::after {
+  display: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection-art {
+  filter: none !important; /* blur is rendered progressively into the canvas */
+}
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection-fallback {
+  filter: blur(0px) brightness(.86) saturate(1.10) !important;
+  -webkit-mask-image: linear-gradient(to top,
+    rgba(0,0,0,0) 0%,
+    rgba(0,0,0,.01) 12%,
+    rgba(0,0,0,.08) 28%,
+    rgba(0,0,0,.24) 46%,
+    rgba(0,0,0,.50) 66%,
+    rgba(0,0,0,.80) 86%,
+    rgba(0,0,0,.98) 100%) !important;
+  mask-image: linear-gradient(to top,
+    rgba(0,0,0,0) 0%,
+    rgba(0,0,0,.01) 12%,
+    rgba(0,0,0,.08) 28%,
+    rgba(0,0,0,.24) 46%,
+    rgba(0,0,0,.50) 66%,
+    rgba(0,0,0,.80) 86%,
+    rgba(0,0,0,.98) 100%) !important;
+}
