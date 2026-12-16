@@ -1,51 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1139" height="667" viewBox="0 0 1139 667" role="img" aria-label="Nuvio app card">
-
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="960" viewBox="0 0 660 960" role="img" aria-label="Nuvio app card">
 <defs>
- <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#29394d"/><stop offset=".34" stop-color="#1b2a3d"/>
-  <stop offset=".72" stop-color="#0c1728"/><stop offset="1" stop-color="#071221"/>
+ <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#b9d1e6"/><stop offset=".18" stop-color="#55718b"/>
+  <stop offset=".48" stop-color="#263d57"/><stop offset=".77" stop-color="#7e9ab4"/>
+  <stop offset="1" stop-color="#c5d9ec"/>
  </linearGradient>
- <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#a8bdcf"/><stop offset=".24" stop-color="#617990"/>
-  <stop offset=".55" stop-color="#3b526c"/><stop offset=".82" stop-color="#708ba3"/>
-  <stop offset="1" stop-color="#9bb2c6"/>
+ <linearGradient id="dark" x1="0" y1="0" x2=".95" y2="1">
+  <stop offset="0" stop-color="#26364a"/><stop offset=".36" stop-color="#121f32"/>
+  <stop offset=".78" stop-color="#071322"/><stop offset="1" stop-color="#0a1525"/>
  </linearGradient>
- <linearGradient id="sheen" x1="0" y1="0" x2="0.95" y2="1">
-  <stop offset="0" stop-color="#fff" stop-opacity=".12"/>
-  <stop offset=".42" stop-color="#fff" stop-opacity=".035"/>
-  <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+ <linearGradient id="red" x1="0" y1="0" x2=".2" y2="1">
+  <stop offset="0" stop-color="#ff252b"/><stop offset=".52" stop-color="#f10b20"/><stop offset="1" stop-color="#b80014"/>
  </linearGradient>
- <linearGradient id="stremioMark" x1="0" y1="0" x2=".8" y2="1">
-  <stop offset="0" stop-color="#b83cf2"/><stop offset=".5" stop-color="#7146f4"/>
-  <stop offset="1" stop-color="#0872f6"/>
+ <linearGradient id="silver" x1="0" y1="0" x2=".4" y2="1">
+  <stop offset="0" stop-color="#a7bacd"/><stop offset=".35" stop-color="#8197ad"/>
+  <stop offset="1" stop-color="#536c85"/>
  </linearGradient>
- <linearGradient id="nuvioMark" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#10d8ea"/><stop offset=".42" stop-color="#1a8bea"/>
-  <stop offset=".78" stop-color="#7934e9"/><stop offset="1" stop-color="#d22dea"/>
+ <linearGradient id="pink" x1="0" y1="0" x2=".2" y2="1">
+  <stop offset="0" stop-color="#ff3193"/><stop offset=".56" stop-color="#ee0872"/><stop offset="1" stop-color="#ae0754"/>
  </linearGradient>
- <linearGradient id="brewPink" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#ff3995"/><stop offset="1" stop-color="#df0759"/>
+ <linearGradient id="blue" x1="0" y1="0" x2=".2" y2="1">
+  <stop offset="0" stop-color="#10b8ff"/><stop offset=".5" stop-color="#078de4"/><stop offset="1" stop-color="#0754b7"/>
  </linearGradient>
- <filter id="glow" x="-35%" y="-35%" width="170%" height="170%">
-  <feGaussianBlur stdDeviation="7" result="b"/>
-  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+ <linearGradient id="stremioLogo" x1="0" y1="0" x2=".7" y2="1">
+  <stop offset="0" stop-color="#bf36f4"/><stop offset=".52" stop-color="#6547f4"/><stop offset="1" stop-color="#087af4"/>
+ </linearGradient>
+ <linearGradient id="nuvioLogo" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#10dbeb"/><stop offset=".42" stop-color="#168be8"/>
+  <stop offset=".76" stop-color="#8c36ed"/><stop offset="1" stop-color="#e12de5"/>
+ </linearGradient>
+ <linearGradient id="appsTile" x1="0" y1="0" x2=".2" y2="1">
+  <stop offset="0" stop-color="#18baff"/><stop offset="1" stop-color="#056bc9"/>
+ </linearGradient>
+ <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+  <feGaussianBlur stdDeviation="9" result="blur"/>
+  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
  </filter>
- <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
-  <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/>
-  <feOffset dy="7" result="o"/>
-  <feComponentTransfer><feFuncA type="linear" slope=".34"/></feComponentTransfer>
+ <filter id="cardShadow" x="-30%" y="-20%" width="160%" height="160%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="14" result="b"/>
+  <feOffset dy="10" result="o"/>
+  <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
   <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
  </filter>
 </defs>
-<rect width="1139" height="667" fill="#07111d"/>
-<rect x="82" y="37" width="1013" height="579" rx="67" fill="#020913" opacity=".55" filter="url(#shadow)"/>
-<rect x="82" y="37" width="1013" height="579" rx="67" fill="url(#panel)" stroke="url(#edge)" stroke-width="5"/>
-<rect x="88" y="43" width="1001" height="567" rx="61" fill="url(#sheen)" stroke="#9ab4cc" stroke-opacity=".16" stroke-width="2"/>
-<path d="M150 55 H950" stroke="#d7e8f7" stroke-opacity=".10" stroke-width="2" stroke-linecap="round"/>
+<rect x="24" y="24" width="612" height="912" rx="76" fill="#020914" opacity=".62" filter="url(#cardShadow)"/>
+<rect x="22" y="19" width="616" height="922" rx="78" fill="url(#dark)" stroke="url(#frame)" stroke-width="5"/>
+<rect x="30" y="27" width="600" height="906" rx="70" fill="none" stroke="#d3e6f7" stroke-opacity=".14" stroke-width="2"/>
+<path d="M92 33 H568" stroke="#e5f3ff" stroke-opacity=".13" stroke-width="2" stroke-linecap="round"/>
 
-  <path d="M178 192 Q151 180 151 216 V451 Q151 485 183 469 L427 348 Q462 330 430 302 L190 193 Q183 189 178 192Z" fill="url(#nuvioMark)" filter="url(#glow)"/>
-  <path d="M252 267 Q234 255 234 279 V394 Q234 418 256 406 L372 348 Q399 334 374 318Z" fill="#111c31"/>
-  <path d="M286 300 Q278 295 278 308 V365 Q278 378 290 371 L336 346 Q348 339 336 331Z" fill="#fff"/>
-  <text x="470" y="376" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="108" font-weight="800" letter-spacing="2">NUVIO</text>
- 
+ <path d="M180 248 Q153 233 153 269 V512 Q153 550 190 531 L481 383 Q523 361 483 332 L194 248 Q186 244 180 248Z" fill="url(#nuvioLogo)" filter="url(#softGlow)"/>
+ <path d="M272 304 Q250 293 250 319 V452 Q250 477 274 464 L406 395 Q435 380 407 360Z" fill="#101a30"/>
+ <path d="M300 344 Q288 338 288 354 V421 Q288 438 305 428 L361 396 Q377 387 361 377Z" fill="#fff"/>
+ <text x="330" y="735" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="80" font-weight="800" letter-spacing="4" text-anchor="middle">NUVIO</text>
+
 </svg>
