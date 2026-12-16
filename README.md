@@ -1,16 +1,13 @@
-# LG Home Center v1.1.11
+# LG Home Center v1.2.0
 
 Complete source project for the LG webOS Home Center launcher.
 
-## Changes in v1.1.11
-- Reduced always-on glass blur and overlay blur for lower rendering cost on webOS TV.
-- Kept card shadows static and removed expensive shadow/filter transitions during Magic Remote navigation.
-- Cached date/time formatters.
-- Reduced TV input polling to 15 seconds and network polling to 60 seconds.
-- Avoided overlapping network service requests.
-- Paused background refreshes and slideshow timers while the app is hidden, then refreshed state on return.
-- Preserved the current design, 37-wallpaper library, input picker and remote navigation.
+## Changes in v1.2.0
+- Pre-rendered dock reflections (no canvas work at launch), smaller wallpapers (IPK about 15.8 MB), once-per-minute clock, throttled idle timer, fixed first-start wallpaper bug. See `docs/RELEASE_NOTES_v1.2.0.md`.
 
-Keep the currently installed version until IPK 1.1.11 is built and verified on the TV.
+## Tools (optional, Node.js)
+- `node tools/build-reflections.js` - regenerates reflections after a dock SVG changes (needs `playwright` and `sharp`).
+- `node tools/optimize-wallpapers.js` - resizes bundled wallpapers (needs `sharp`).
+- `node tools/build-side-by-side.js` - builds a separate `.next` app that installs next to the current one.
 
-Run `PUBLISH_TO_GITHUB.ps1` from Windows PowerShell to sync the project with the local Git repository and publish it to GitHub.
+Run `PUBLISH_TO_GITHUB.ps1` from Windows PowerShell to publish to GitHub.

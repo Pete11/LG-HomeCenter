@@ -3300,3 +3300,24 @@ body .dock-zone .dock-glass .app-row {
   grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
   gap: clamp(2px, .10vw, 3px) !important;
 }
+
+
+/* LG Home Center 1.2.0 — the reflection filter (blur/brightness/saturation) is baked into the pre-rendered
+   WebP files by tools/build-reflections.js, so the TV no longer needs a filtered render surface per card. */
+.dock-glass .app-tile.home-dock-tile .home-dock-reflection {
+  filter: none !important;
+}
+
+
+/* LG Home Center 1.2.1 — use the supplied neon WebP artwork without color distortion.
+   Reflection blur, fade, mirroring, brightness and saturation are baked offline. */
+.home-screen .dock-glass .app-tile.home-dock-tile .home-dock-art {
+  filter: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+.home-screen .dock-glass .app-tile.home-dock-tile .home-dock-reflection-art {
+  filter: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}

@@ -18,8 +18,8 @@
   const DEFAULT_WALLPAPER = 'assets/wallpapers/alpine-lake-4k.jpg';
   // Bundled images are always available offline. Online sources are optional and are checked before applying.
   const WALLPAPER_PRESETS = [
-    { id: 'nature-alpine-bundled', title: 'Alpine Lake', category: 'nature', resolution: '3840 × 2160 · 4K', source: 'Included offline', url: 'assets/wallpapers/alpine-lake-4k.jpg', preview: 'assets/wallpapers/alpine-lake-thumb.jpg', bundled: true },
-    { id: 'cinema-desert-bundled', title: 'Otherworld Desert', category: 'cinema', resolution: '3840 × 2160 · 4K', source: 'Original cinematic artwork · included offline', url: 'assets/wallpapers/otherworld-desert-4k.jpg', preview: 'assets/wallpapers/otherworld-desert-thumb.jpg', bundled: true },
+    { id: 'nature-alpine-bundled', title: 'Alpine Lake', category: 'nature', resolution: '2560 × 1440 · optimized', source: 'Included offline', url: 'assets/wallpapers/alpine-lake-4k.jpg', preview: 'assets/wallpapers/alpine-lake-thumb.jpg', bundled: true },
+    { id: 'cinema-desert-bundled', title: 'Otherworld Desert', category: 'cinema', resolution: '2560 × 1440 · optimized', source: 'Original cinematic artwork · included offline', url: 'assets/wallpapers/otherworld-desert-4k.jpg', preview: 'assets/wallpapers/otherworld-desert-thumb.jpg', bundled: true },
     { id: 'cinema-noir-bundled', title: 'Neo-Noir City', category: 'cinema', resolution: '3840 × 2160 · scalable vector', source: 'Included offline', url: 'assets/wallpapers/neo-noir-city.svg', bundled: true },
     { id: 'cinema-poster-wall-bundled', title: 'Original Poster Wall', category: 'cinema', resolution: '3840 × 2160 · scalable vector', source: 'Original artwork · included offline', url: 'assets/wallpapers/poster-wall.svg', bundled: true }
   ].concat(Array.isArray(window.HOME_CENTER_MOVIE_PRESETS) ? window.HOME_CENTER_MOVIE_PRESETS : []);
@@ -42,6 +42,7 @@
   let tvInputItems = [];
   let weatherState = { temperature: null, high: null, low: null, code: null, description: 'Loading weather', daily: null, location: 'Bucharest', updatedAt: null };
   let wallpaperObjectUrl = null;
+  let screensaverWallpaperUrl = '';
   let dbPromise = null;
 
   const $ = (id) => document.getElementById(id);
@@ -83,6 +84,17 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('visible'), 2500);
   }
   function pad(value) { return String(value).padStart(2, '0'); }
+  const textCache = Object.create(null);
+  function setText(id, value) {
+    if (textCache[id] === value) return;
+    textCache[id] = value;
+    $(id).textContent = value;
+  }
+  function scheduleClock() {
+    clearTimeout(clockTimer);
+    // The UI shows hours and minutes only, so wake up once per minute instead of every second.
+    clockTimer = setTimeout(() => { updateClock(); scheduleClock(); }, 60000 - (Date.now() % 60000) + 30);
+  }
   function updateClock() {
     const now = new Date();
     const time = timeFormatter.format(now);
@@ -90,12 +102,12 @@
     const monthDay = monthDayFormatter.format(now);
     const hour = now.getHours();
     const greeting = hour < 12 ? 'GOOD MORNING' : (hour < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING');
-    $('greetingText').textContent = greeting;
-    $('clockTime').textContent = time;
-    $('clockWeekday').textContent = weekday.toUpperCase();
-    $('clockDate').textContent = monthDay.toUpperCase();
-    $('screensaverTime').textContent = time;
-    $('screensaverDate').textContent = (weekday + ', ' + monthDay).toUpperCase();
+    setText('greetingText', greeting);
+    setText('clockTime', time);
+    setText('clockWeekday', weekday.toUpperCase());
+    setText('clockDate', monthDay.toUpperCase());
+    setText('screensaverTime', time);
+    setText('screensaverDate', (weekday + ', ' + monthDay).toUpperCase());
   }
   function weatherDescription(code) {
     const map = {0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Rime fog',51:'Light drizzle',53:'Drizzle',55:'Dense drizzle',56:'Freezing drizzle',57:'Heavy freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Heavy freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Heavy rain showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Severe thunderstorm with hail'};
@@ -510,13 +522,13 @@
     { id: 'live', title: 'Live TV', symbol: 'LIVE', color: 'cat-live', cardColor: '#C72F53', description: 'Live TV and channels' }
   ];
   const HOME_DOCK_ITEMS = [
-    { id: 'stremio', title: 'Stremio', asset: 'assets/dock/stremio.svg', match: /stremio/i },
-    { id: 'youtube', title: 'YouTube', asset: 'assets/dock/youtube.svg', match: /youtube/i },
-    { id: 'live-channels', title: 'Live Channels', asset: 'assets/dock/live-channels.svg', match: /live.?channels?|live.?tv|livetv|iptv/i },
-    { id: 'nuvio', title: 'Nuvio', asset: 'assets/dock/nuvio.svg', match: /nuvio/i },
-    { id: 'homebrew', title: 'Homebrew Channel', asset: 'assets/dock/homebrew.svg', match: /homebrew|hbchannel/i },
-    { id: 'glasshouse', title: 'Glasshouse', asset: 'assets/dock/glasshouse.svg', match: /glasshouse|glass.house/i },
-    { id: 'apps', title: 'Apps', asset: 'assets/dock/apps.svg', action: 'library' }
+    { id: 'stremio', title: 'Stremio', asset: 'assets/dock/artwork/stremio.webp', reflection: 'assets/dock/reflections/stremio.webp', match: /stremio/i },
+    { id: 'youtube', title: 'YouTube', asset: 'assets/dock/artwork/youtube.webp', reflection: 'assets/dock/reflections/youtube.webp', match: /youtube/i },
+    { id: 'live-channels', title: 'Live Channels', asset: 'assets/dock/artwork/live-channels.webp', reflection: 'assets/dock/reflections/live-channels.webp', match: /live.?channels?|live.?tv|livetv|iptv/i },
+    { id: 'nuvio', title: 'Nuvio', asset: 'assets/dock/artwork/nuvio.webp', reflection: 'assets/dock/reflections/nuvio.webp', match: /nuvio/i },
+    { id: 'homebrew', title: 'Homebrew Channel', asset: 'assets/dock/artwork/homebrew.webp', reflection: 'assets/dock/reflections/homebrew.webp', match: /homebrew|hbchannel/i },
+    { id: 'glasshouse', title: 'Glasshouse', asset: 'assets/dock/artwork/glasshouse.webp', reflection: 'assets/dock/reflections/glasshouse.webp', match: /glasshouse|glass.house/i },
+    { id: 'apps', title: 'Apps', asset: 'assets/dock/artwork/apps.webp', reflection: 'assets/dock/reflections/apps.webp', action: 'library' }
   ];
   const LIBRARY_FILTERS = {
     apps: null,
@@ -837,7 +849,7 @@
 
   function handleDocumentVisibilityChange() {
     if (document.hidden) {
-      clearInterval(clockTimer);
+      clearTimeout(clockTimer);
       clockTimer = null;
       clearInterval(weatherTimer);
       weatherTimer = null;
@@ -847,8 +859,7 @@
       return;
     }
     updateClock();
-    clearInterval(clockTimer);
-    clockTimer = setInterval(updateClock, 1000);
+    scheduleClock();
     scheduleWeather();
     refreshNetworkStatus();
     refreshActiveTvInput();
@@ -944,105 +955,32 @@
       artwork.src = item.asset;
       artwork.alt = item.title;
       artwork.draggable = false;
+      artwork.decoding = 'async';
       artwork.addEventListener('error', () => {
         button.classList.add('artwork-missing');
         console.warn('Home Center dock artwork could not be loaded:', item.asset);
       }, { once: true });
       button.appendChild(artwork);
 
+      // Reflections are pre-rendered at build time (tools/build-reflections.js): mirrored,
+      // progressively blurred and faded WebP. Nothing is computed on the TV at launch.
       const reflection = document.createElement('div');
       reflection.className = 'home-dock-reflection';
       reflection.setAttribute('aria-hidden', 'true');
-
-      const reflectionSource = document.createElement('img');
-      reflectionSource.className = 'home-dock-reflection-source';
-      reflectionSource.src = item.asset;
-      reflectionSource.alt = '';
-      reflectionSource.draggable = false;
-      reflectionSource.addEventListener('load', () => {
-        if (!button.contains(reflection)) return;
-        const width = reflectionSource.naturalWidth || 960;
-        const height = reflectionSource.naturalHeight || 540;
-        const canvas = document.createElement('canvas');
-        canvas.className = 'home-dock-reflection-art';
-        canvas.width = width;
-        canvas.height = height;
-        const context = canvas.getContext('2d');
-        if (!context) {
-          reflectionSource.className = 'home-dock-reflection-art home-dock-reflection-fallback';
-          return;
-        }
-
-        // Render a true mirror. Blur increases in narrow horizontal bands as the
-        // reflection moves away from the card; a separate alpha ramp fades it out.
-        const mirrored = document.createElement('canvas');
-        mirrored.width = width;
-        mirrored.height = height;
-        const mirrorContext = mirrored.getContext('2d');
-        if (!mirrorContext) {
-          reflectionSource.className = 'home-dock-reflection-art home-dock-reflection-fallback';
-          return;
-        }
-        mirrorContext.save();
-        mirrorContext.translate(0, height);
-        mirrorContext.scale(1, -1);
-        mirrorContext.drawImage(reflectionSource, 0, 0, width, height);
-        mirrorContext.restore();
-
-        // Small blur steps make the increase look continuous rather than banded.
-        const blurBands = [
-          { end: .0625, blur: .10 },
-          { end: .125, blur: .32 },
-          { end: .1875, blur: .65 },
-          { end: .25, blur: 1.10 },
-          { end: .3125, blur: 1.75 },
-          { end: .375, blur: 2.60 },
-          { end: .4375, blur: 3.80 },
-          { end: .50, blur: 5.20 },
-          { end: .5625, blur: 7.00 },
-          { end: .625, blur: 9.00 },
-          { end: .6875, blur: 11.50 },
-          { end: .75, blur: 14.50 },
-          { end: .8125, blur: 17.80 },
-          { end: .875, blur: 21.30 },
-          { end: .9375, blur: 25.00 },
-          { end: 1, blur: 28.50 }
-        ];
-        let bandStart = 0;
-        for (const band of blurBands) {
-          const y0 = Math.floor(bandStart * height);
-          const y1 = Math.ceil(band.end * height);
-          context.save();
-          context.beginPath();
-          context.rect(0, y0, width, Math.max(1, y1 - y0));
-          context.clip();
-          context.filter = `blur(${band.blur}px)`;
-          context.drawImage(mirrored, 0, 0, width, height);
-          context.restore();
-          bandStart = band.end;
-        }
-        context.filter = 'none';
-
-        // Strong at the card edge, then fades quickly and smoothly into the wallpaper.
-        context.globalCompositeOperation = 'destination-in';
-        const fade = context.createLinearGradient(0, 0, 0, height);
-        fade.addColorStop(0, 'rgba(255,255,255,.68)');
-        fade.addColorStop(.08, 'rgba(255,255,255,.46)');
-        fade.addColorStop(.20, 'rgba(255,255,255,.25)');
-        fade.addColorStop(.36, 'rgba(255,255,255,.12)');
-        fade.addColorStop(.54, 'rgba(255,255,255,.05)');
-        fade.addColorStop(.72, 'rgba(255,255,255,.015)');
-        fade.addColorStop(.88, 'rgba(255,255,255,.002)');
-        fade.addColorStop(1, 'rgba(255,255,255,0)');
-        context.fillStyle = fade;
-        context.fillRect(0, 0, width, height);
-        context.globalCompositeOperation = 'source-over';
-
-        reflection.removeChild(reflectionSource);
-        reflection.appendChild(canvas);
-      }, { once: true });
-      reflectionSource.addEventListener('error', () => reflection.remove(), { once: true });
-      reflection.appendChild(reflectionSource);
+      const reflectionArt = document.createElement('img');
+      reflectionArt.className = 'home-dock-reflection-art';
+      reflectionArt.alt = '';
+      reflectionArt.decoding = 'async';
+      reflectionArt.draggable = false;
+      reflectionArt.addEventListener('error', () => {
+        // Safety net: fall back to the CSS-mirrored card artwork instead of losing the reflection.
+        if (reflectionArt.dataset.fallback) { reflection.remove(); return; }
+        reflectionArt.dataset.fallback = '1';
+        reflectionArt.className = 'home-dock-reflection-art home-dock-reflection-fallback';
+        reflectionArt.src = item.asset;
+      });
+      reflectionArt.src = item.reflection;
+      reflection.appendChild(reflectionArt);
       button.appendChild(reflection);
 
       button.addEventListener('click', () => activateHomeDockItem(item));
@@ -1412,6 +1350,7 @@
     if (!requestedUrl) {
       home.classList.remove('has-wallpaper');
       imageElement.removeAttribute('src');
+      screensaverWallpaperUrl = '';
       if (screensaverBg) screensaverBg.style.removeProperty('background-image');
       if (wallpaperObjectUrl) { URL.revokeObjectURL(wallpaperObjectUrl); wallpaperObjectUrl = null; }
       return Promise.resolve(true);
@@ -1429,13 +1368,18 @@
           const previousObjectUrl = wallpaperObjectUrl;
           imageElement.src = requestedUrl;
           home.classList.add('has-wallpaper');
-          if (screensaverBg) screensaverBg.style.backgroundImage = 'url(' + JSON.stringify(requestedUrl) + ')';
+          screensaverWallpaperUrl = requestedUrl;
           wallpaperObjectUrl = requestedUrl.indexOf('blob:') === 0 ? requestedUrl : null;
           if (previousObjectUrl && previousObjectUrl !== wallpaperObjectUrl) URL.revokeObjectURL(previousObjectUrl);
         }
         resolve(ok);
       };
-      candidate.onload = () => finish(candidate.naturalWidth > 0 && candidate.naturalHeight > 0);
+      candidate.onload = () => {
+        const valid = candidate.naturalWidth > 0 && candidate.naturalHeight > 0;
+        // Decode before swapping so the visible wallpaper never waits on a synchronous large-image decode.
+        if (valid && typeof candidate.decode === 'function') candidate.decode().then(() => finish(true), () => finish(true));
+        else finish(valid);
+      };
       candidate.onerror = () => finish(false);
       candidate.src = requestedUrl;
       if (candidate.complete && candidate.naturalWidth > 0) finish(true);
@@ -1460,6 +1404,15 @@
   }
   async function getWallpaperBlob() {
     const db = await openDb(); return new Promise((resolve, reject) => { const request = db.transaction('wallpaper', 'readonly').objectStore('wallpaper').get('current'); request.onsuccess = () => resolve(request.result || null); request.onerror = () => reject(request.error); });
+  }
+  // Legacy single-image wallpaper slot (pre-0.9). It was referenced but never defined, which made the very
+  // first start (no saved wallpaper) throw before the default wallpaper could be applied.
+  async function showStoredWallpaper() {
+    try {
+      const blob = await getWallpaperBlob();
+      if (!blob) return false;
+      return await applyWallpaperUrl(URL.createObjectURL(blob));
+    } catch (_) { return false; }
   }
   async function deleteWallpaperBlob() {
     try { const db = await openDb(); return new Promise(resolve => { const tx = db.transaction('wallpaper', 'readwrite'); tx.objectStore('wallpaper').delete('current'); tx.oncomplete = resolve; tx.onerror = resolve; }); } catch (_) { /* no-op */ }
@@ -1752,10 +1705,15 @@
   function showScreensaver() {
     if (!settings.screensaverEnabled || !$('settingsOverlay').classList.contains('hidden') || !$('forecastOverlay').classList.contains('hidden')) return;
     $('screensaver').classList.toggle('mode-wallpaper', settings.screensaverMode === 'wallpaper');
+    const screensaverBackground = document.querySelector('.screensaver-bg');
+    if (screensaverBackground && screensaverWallpaperUrl) screensaverBackground.style.backgroundImage = 'url(' + JSON.stringify(screensaverWallpaperUrl) + ')';
     $('screensaver').classList.remove('hidden'); $('screensaver').setAttribute('aria-hidden', 'false'); updateClock();
   }
   function closeScreensaver() {
-    $('screensaver').classList.add('hidden'); $('screensaver').setAttribute('aria-hidden', 'true'); resetIdleTimer();
+    $('screensaver').classList.add('hidden'); $('screensaver').setAttribute('aria-hidden', 'true');
+    const screensaverBackground = document.querySelector('.screensaver-bg');
+    if (screensaverBackground) screensaverBackground.style.removeProperty('background-image');
+    resetIdleTimer();
   }
   function resetIdleTimer() {
     clearTimeout(idleTimer); clearTimeout(dimTimer); document.body.classList.remove('idle-dim');
@@ -2295,9 +2253,17 @@
     };
     $('appRow').addEventListener('pointermove', updatePointerFocus, { passive: true });
     $('appRow').addEventListener('mousemove', updatePointerFocus, { passive: true });
-    ['pointerdown','mousemove','touchstart','keydown'].forEach(name => window.addEventListener(name, () => { if (!$('screensaver').classList.contains('hidden')) closeScreensaver(); else resetIdleTimer(); }, { passive: true }));
+    let lastActivityReset = 0;
+    ['pointerdown','mousemove','touchstart','keydown'].forEach(name => window.addEventListener(name, () => {
+      if (!$('screensaver').classList.contains('hidden')) { closeScreensaver(); return; }
+      // The Magic Remote pointer fires mousemove at a very high rate; one reset per half second is enough.
+      const now = Date.now();
+      if (name === 'mousemove' && now - lastActivityReset < 500) return;
+      lastActivityReset = now;
+      resetIdleTimer();
+    }, { passive: true }));
     updateClock();
-    clockTimer = setInterval(updateClock, 1000);
+    scheduleClock();
     scheduleWeather();
     refreshNetworkStatus();
     refreshActiveTvInput();

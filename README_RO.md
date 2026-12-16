@@ -1,16 +1,13 @@
-# LG Home Center v1.1.11
+# LG Home Center v1.2.0
 
-Arhiva completă a proiectului launcher LG webOS Home Center.
+Arhiva completa a proiectului launcher LG webOS Home Center.
 
-## Modificări în v1.1.11
-- Am redus blur-ul permanent al dock-ului și al ferestrelor, pentru a micșora costul de randare pe webOS TV.
-- Umbrele cardurilor rămân vizibile, dar nu mai sunt animate la fiecare deplasare a focusului cu Magic Remote. Se animă doar poziția și marginea de selecție.
-- Am memorat formatatoarele ceasului și datei, evitând recrearea lor în fiecare secundă.
-- Verificarea intrării TV se face la 15 secunde, iar cea a rețelei la 60 de secunde.
-- Am prevenit suprapunerea cererilor de verificare a rețelei.
-- Ceasul, actualizările meteo, slideshow-ul și verificările de sistem sunt suspendate când aplicația este ascunsă și repornite la revenire.
-- Sunt păstrate designul, cele 37 de wallpaper-uri, intrările TV și navigarea Magic Remote.
+## Modificari in v1.2.0
+- Reflexii pre-randate (fara calcule canvas la pornire), wallpaper-uri mai mici (IPK ~15,8 MB), ceas actualizat o data pe minut, timer de inactivitate limitat, reparat wallpaper-ul de la prima pornire. Detalii in `docs/RELEASE_NOTES_v1.2.0.md`.
 
-Această versiune optimizează codul sursă. Îmbunătățirea efectivă a fluidității trebuie verificată pe televizor după instalarea IPK-ului.
+## Unelte (optionale, Node.js)
+- `node tools/build-reflections.js` - regenereaza reflexiile dupa modificarea unui SVG din dock.
+- `node tools/optimize-wallpapers.js` - redimensioneaza wallpaper-urile incluse.
+- `node tools/build-side-by-side.js` - creeaza o aplicatie separata `.next`, instalabila alaturi de cea curenta.
 
-Rulează `PUBLISH_TO_GITHUB.ps1` din Windows PowerShell pentru sincronizarea proiectului cu repository-ul Git local și publicarea pe GitHub.
+Ruleaza `PUBLISH_TO_GITHUB.ps1` din Windows PowerShell pentru publicare pe GitHub.
